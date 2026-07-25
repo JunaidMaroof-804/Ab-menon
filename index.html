@@ -1,0 +1,3009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Al-Madina — Premium Mobiles &amp; Digital Watches</title>
+<meta name="description" content="Al-Madina — premium smartphones and digital watches. Owned by Abu Bakar." />
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Fonts: Orbitron (display / futuristic geometric), Inter (body), Space Mono (numerals/prices) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- GSAP + ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<!-- Firebase (compat SDK) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<style>
+  :root{
+    --ink:#08090d;
+    --charcoal:#12141c;
+    --panel:#171a24;
+    --gold:#e8c15f;
+    --gold-2:#f7dd9a;
+    --cyan:#57e6e0;
+    --neon-green:#39ffb0;
+    --bone:#eee9dd;
+    --muted:#8b8fa3;
+    --ajrak-line: rgba(232,193,95,0.18);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--bone);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:var(--ink);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),var(--cyan));border-radius:4px;}
+
+  .font-display{font-family:'Orbitron',sans-serif;}
+  .font-mono{font-family:'Space Mono',monospace;}
+  .font-urdu{font-family:'Noto Nastaliq Urdu',serif; font-weight:700;}
+
+  .text-gold{color:var(--gold);}
+  .text-gradient-gold{
+    background:linear-gradient(120deg,var(--gold-2),var(--gold) 45%,#b8862f);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  /* Ajrak-inspired geometric divider: repeating diamond/kaleidoscope motif rendered in pure CSS */
+  .ajrak-divider{
+    height:22px;
+    width:100%;
+    background-image:
+      linear-gradient(45deg, var(--ajrak-line) 25%, transparent 25%, transparent 75%, var(--ajrak-line) 75%),
+      linear-gradient(45deg, var(--ajrak-line) 25%, transparent 25%, transparent 75%, var(--ajrak-line) 75%);
+    background-size:22px 22px;
+    background-position:0 0, 11px 11px;
+    opacity:0.6;
+  }
+  .ajrak-bg{
+    background-image: radial-gradient(circle at 1px 1px, var(--ajrak-line) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  .glass{
+    background:rgba(23,26,36,0.55);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid rgba(232,193,95,0.14);
+  }
+
+  .glow-gold{ box-shadow:0 0 0 rgba(232,193,95,0); transition:box-shadow .4s ease, transform .4s ease, border-color .4s ease; }
+  .glow-gold:hover{
+    box-shadow:0 0 40px -6px rgba(232,193,95,0.45), 0 0 0 1px rgba(232,193,95,0.35);
+    transform:translateY(-6px);
+    border-color:rgba(232,193,95,0.5);
+  }
+
+  .btn-primary{
+    background:linear-gradient(120deg,var(--gold-2),var(--gold));
+    color:#14120a;
+    font-weight:600;
+    transition:filter .25s ease, transform .25s ease;
+  }
+  .btn-primary:hover{filter:brightness(1.12); transform:translateY(-2px);}
+
+  .btn-outline{
+    border:1px solid rgba(232,193,95,0.5);
+    color:var(--gold-2);
+    transition:background .25s ease, color .25s ease;
+  }
+  .btn-outline:hover{background:rgba(232,193,95,0.12);}
+
+  #hero-canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
+
+  .nav-blur{
+    background:rgba(8,9,13,0.55);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(232,193,95,0.1);
+  }
+
+  .loader-ring{
+    border:2px solid rgba(232,193,95,0.15);
+    border-top-color:var(--gold);
+    border-radius:50%;
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  #loading-screen{ transition:opacity .6s ease, visibility .6s ease; }
+
+  .tab-btn{ color:var(--muted); border-bottom:2px solid transparent; transition:color .25s ease, border-color .25s ease;}
+  .tab-btn.active{ color:var(--gold-2); border-color:var(--gold);}
+
+  .modal-backdrop{ background:rgba(5,6,9,0.82); backdrop-filter:blur(6px); }
+
+  input, textarea, select{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(232,193,95,0.22);
+    color:var(--bone);
+  }
+  input:focus, textarea:focus, select:focus{
+    outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,193,95,0.12);
+  }
+  input::placeholder, textarea::placeholder{ color:#5c6070; }
+
+  ::selection{ background:rgba(232,193,95,0.35); color:#fff; }
+
+  /* ---------- Out of Stock badge + disabled order button ---------- */
+  .out-of-stock-overlay{
+    position:absolute; inset:0;
+    background:rgba(8,9,13,0.55);
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+  }
+  .out-of-stock-badge{
+    font-family:'Orbitron',sans-serif;
+    font-size:11px; letter-spacing:0.15em;
+    padding:6px 16px; border-radius:9999px;
+    color:#fff;
+    background:linear-gradient(120deg, #ff3b3b, #e8c15f);
+    border:1px solid rgba(255,255,255,0.25);
+    animation:outOfStockPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes outOfStockPulse{
+    0%, 100%{ box-shadow:0 0 18px rgba(255,59,59,0.6), 0 0 18px rgba(232,193,95,0.4); }
+    50%{ box-shadow:0 0 30px rgba(255,59,59,0.85), 0 0 30px rgba(232,193,95,0.65); }
+  }
+  .whatsapp-glow-btn-disabled{
+    background:rgba(255,255,255,0.06);
+    color:#8b8fa3;
+    font-weight:600;
+    cursor:not-allowed;
+    border:1px solid rgba(255,255,255,0.08);
+  }
+
+  /* ---------- Review star picker ---------- */
+  .review-star{
+    background:none; border:none; padding:0; line-height:1; cursor:pointer;
+    color:rgba(255,255,255,0.25);
+    transition:color .15s ease, transform .15s ease;
+  }
+  .review-star:hover{ transform:scale(1.15); }
+  .review-star-filled{ color:var(--gold); }
+
+  /* ---------- Our Collections: cyber-tech category cards ---------- */
+  .cat-card{
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(160deg, #111317 0%, #0a0c10 60%, #08090d 100%);
+    border:1px solid rgba(232,193,95,0.16);
+    box-shadow:
+      inset 0 0 40px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.03);
+    transition:transform .4s ease, box-shadow .4s ease, border-color .4s ease;
+  }
+  .cat-card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(232,193,95,0.4);
+  }
+  .cat-card-cyan:hover{ box-shadow: inset 0 0 40px rgba(0,0,0,0.5), 0 0 40px -8px rgba(87,230,224,0.35); }
+  .cat-card-gold:hover{ box-shadow: inset 0 0 40px rgba(0,0,0,0.5), 0 0 40px -8px rgba(232,193,95,0.4); }
+
+  /* faint blueprint grid texture across the whole card */
+  .cat-card-grid-overlay{
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(87,230,224,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(87,230,224,0.05) 1px, transparent 1px);
+    background-size:28px 28px;
+    mask-image:linear-gradient(160deg, black, transparent 75%);
+    -webkit-mask-image:linear-gradient(160deg, black, transparent 75%);
+  }
+
+  .cat-card-art{
+    position:relative;
+    overflow:hidden;
+    flex:0 0 auto;
+    width:100%;
+    height:180px;
+    display:flex; align-items:center; justify-content:center;
+    padding:1.5rem;
+  }
+  @media (min-width:768px){
+    .cat-card-art{ width:44%; height:100%; padding:2rem; }
+  }
+  .cat-card-svg{
+    position:relative; z-index:1;
+    width:auto; height:100%; max-height:200px;
+  }
+  @media (min-width:768px){
+    .cat-card-svg{ max-height:280px; }
+  }
+  .cat-card-art-glow{
+    position:absolute; inset:0; margin:auto;
+    width:70%; height:70%;
+    border-radius:50%;
+    filter:blur(30px);
+    opacity:0.55;
+  }
+  .cat-card-art-glow-cyan{ background:radial-gradient(circle, rgba(87,230,224,0.5), transparent 70%); }
+  .cat-card-art-glow-gold{ background:radial-gradient(circle, rgba(232,193,95,0.5), transparent 70%); }
+
+  /* ---------- Category / Stock dropdown: high-contrast fix ----------
+     Native <select>/<option> popups are rendered by the OS, not the page,
+     so most CSS can't touch them — but background-color and color on the
+     <option> elements themselves ARE respected everywhere, and that's
+     exactly what was missing before (no explicit option styling meant the
+     browser fell back to its own light-background/dark-text default,
+     making "Mobiles"/"Watches" unreadable). :hover/:checked highlight
+     colors on options are Firefox-only in practice (Chrome/Edge force
+     their own native highlight color regardless of CSS) — included below
+     as a progressive enhancement, not a guarantee. */
+  #admin-panel select{
+    background-color:#111111;
+    color:#ffcc00;
+    border:1px solid #ffcc00;
+    box-shadow:0 0 6px rgba(255,204,0,0.25);
+  }
+  #admin-panel select:focus{
+    outline:none;
+    border-color:#ffcc00;
+    box-shadow:0 0 0 3px rgba(255,204,0,0.25);
+  }
+  #admin-panel select option{
+    background-color:#111111;
+    color:#ffcc00;
+  }
+  #admin-panel select option:hover,
+  #admin-panel select option:focus,
+  #admin-panel select option:checked{
+    background-color:#ffcc00;
+    color:#111111;
+  }
+
+  /* ---------- Footer social icons ---------- */
+  .social-icon-btn{
+    width:36px; height:36px; border-radius:50%;
+    background:rgba(23,26,36,0.55);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid rgba(232,193,95,0.14);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--gold);
+    transition:color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+  }
+  .social-icon-btn:hover{
+    color:var(--neon-green);
+    border-color:rgba(57,255,176,0.5);
+    box-shadow:0 0 18px -4px rgba(57,255,176,0.5);
+    transform:translateY(-2px);
+  }
+
+  /* ---------- Floating WhatsApp button ---------- */
+  .floating-whatsapp-btn{
+    position:fixed; right:20px; bottom:20px; z-index:9990;
+    width:56px; height:56px; border-radius:50%;
+    background:linear-gradient(135deg,#25D366,#128C7E);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 24px -4px rgba(37,211,102,0.6);
+    transition:transform .3s ease, box-shadow .3s ease, opacity .3s ease;
+  }
+  .floating-whatsapp-btn:hover{
+    transform:scale(1.08);
+    box-shadow:0 8px 30px -2px rgba(37,211,102,0.85);
+  }
+  .floating-whatsapp-btn.hidden-for-admin{
+    opacity:0;
+    pointer-events:none;
+    transform:scale(0.8);
+  }
+  .floating-whatsapp-pulse{
+    position:absolute; inset:0; border-radius:50%;
+    background:rgba(37,211,102,0.55);
+    animation:waPulse 2.2s ease-out infinite;
+    z-index:-1;
+  }
+  @keyframes waPulse{
+    0%{ transform:scale(1); opacity:0.7; }
+    100%{ transform:scale(1.9); opacity:0; }
+  }
+  @media (max-width:480px){
+    .floating-whatsapp-btn{ right:14px; bottom:14px; width:50px; height:50px; }
+  }
+
+  /* ---------- Admin Panel: high-contrast text ----------
+     NOTE: the admin panel's background is near-black (--ink, #08090d), so
+     true #000000 text would be invisible against it. To actually achieve
+     "crystal clear and fully visible," these rules use bright white/light
+     text instead of literal black — see the chat response for the full
+     explanation and the option to flip to a light panel + black text if
+     that's genuinely what's wanted instead. */
+  #admin-panel label{
+    color:#f5f5f7;
+    font-weight:600;
+  }
+  #admin-panel input,
+  #admin-panel textarea{
+    color:#ffffff;
+  }
+  #admin-panel .text-\[var\(--muted\)\]{
+    color:#e2e4ea !important;
+  }
+
+  /* ---------- Secret 'M' admin trigger ---------- */
+  #secret-m-trigger{
+    display:inline-block;
+    position:relative;
+    /* Invisible enlarged touch target: padding grows the hit box, the equal
+       negative margin cancels it back out visually so surrounding letters
+       ("AL-" / "ADINA") never shift position or spacing. */
+    padding:16px 10px;
+    margin:-16px -10px;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation; /* stops mobile browsers treating rapid taps as a double-tap-to-zoom gesture */
+    user-select:none;
+    cursor:pointer;
+  }
+  #nav-logo-text{
+    transition:opacity .15s ease;
+  }
+  #nav-logo-text.m-hold-active{
+    animation:mHoldPulse 1s ease-in-out infinite;
+  }
+  @keyframes mHoldPulse{
+    0%, 100%{ opacity:1; }
+    50%{ opacity:0.35; }
+  }
+
+  /* ---------- Order Success: fireworks + thank-you overlay ---------- */
+  .order-success-fireworks{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:10000; pointer-events:none;
+    opacity:1; transition:opacity .6s ease;
+  }
+  .order-success-fireworks.fade-out{ opacity:0; }
+
+  .order-success-modal{
+    position:fixed; inset:0; z-index:10001;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+    opacity:0; transition:opacity .6s ease;
+    padding:1.5rem;
+  }
+  .order-success-modal.visible{ opacity:1; }
+  .order-success-card{
+    background:rgba(23,26,36,0.65);
+    backdrop-filter:blur(20px) saturate(150%);
+    -webkit-backdrop-filter:blur(20px) saturate(150%);
+    border:1px solid rgba(232,193,95,0.35);
+    box-shadow:0 0 60px -8px rgba(57,255,176,0.55), 0 0 0 1px rgba(232,193,95,0.2);
+    padding:2.4rem 2.6rem;
+    border-radius:1.25rem;
+    text-align:center;
+    max-width:23rem;
+    transform:scale(0.92);
+    transition:transform .6s ease;
+  }
+  .order-success-modal.visible .order-success-card{ transform:scale(1); }
+  .order-success-title{
+    font-family:'Orbitron',sans-serif;
+    font-size:1.5rem;
+    color:var(--gold);
+    margin-bottom:.6rem;
+    text-shadow:0 0 20px rgba(232,193,95,0.4);
+  }
+  .order-success-msg{
+    font-size:.92rem;
+    color:var(--bone);
+    line-height:1.5;
+  }
+
+  /* ---------- Owner profile frame ---------- */
+  .owner-frame-wrap{
+    position:relative;
+    width:8.5rem; height:8.5rem;
+  }
+  .owner-frame-ring{
+    position:absolute; inset:-6px; border-radius:50%;
+    border:2px solid transparent;
+    background:
+      linear-gradient(#0a0d10,#0a0d10) padding-box,
+      conic-gradient(from 0deg, rgba(57,255,176,0.9), rgba(232,193,95,0.9), rgba(87,230,224,0.9), rgba(57,255,176,0.9)) border-box;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) padding-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: ownerRingSpin 7s linear infinite;
+    pointer-events:none;
+    transition: filter .4s ease, animation-duration .4s ease;
+  }
+  @keyframes ownerRingSpin{ to{ transform:rotate(360deg); } }
+  .owner-frame{
+    position:absolute; inset:0; border-radius:50%; overflow:hidden;
+    background:#0f172a;
+    transition:transform .4s ease;
+  }
+  .owner-frame img{
+    width:100%; height:100%;
+    object-fit:cover; object-position:center;
+  }
+  .owner-frame-wrap:hover .owner-frame{ transform:scale(1.08); }
+  .owner-frame-wrap:hover .owner-frame-ring{
+    filter:drop-shadow(0 0 16px rgba(57,255,176,0.65));
+    animation-duration:2.5s;
+  }
+
+  /* ---------- Hard-locked developer credit (static, immutable) ---------- */
+  .dev-credit-bar{
+    border-top:1px solid rgba(57,255,176,0.15);
+    padding:16px 0 28px;
+    text-align:center;
+  }
+  .dev-credit-text{
+    display:inline-block;
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    background:linear-gradient(90deg, var(--gold), var(--neon-green), var(--cyan), var(--gold-2), var(--gold));
+    background-size:300% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: devCreditShift 6s linear infinite, devCreditWave 3.2s ease-in-out infinite;
+    text-shadow:0 0 16px rgba(57,255,176,0.25);
+  }
+  @keyframes devCreditShift{
+    0%{ background-position:0% 50%; }
+    100%{ background-position:300% 50%; }
+  }
+  @keyframes devCreditWave{
+    0%, 100%{ transform:translateY(0); }
+    50%{ transform:translateY(-2px); }
+  }
+
+  /* ---------- WhatsApp Quick Buy button ---------- */
+  .whatsapp-glow-btn{
+    background:linear-gradient(120deg, #25D366, #128C7E);
+    color:#fff;
+    font-weight:600;
+    box-shadow:0 0 0 rgba(57,255,176,0);
+    transition:box-shadow .3s ease, transform .3s ease, filter .3s ease;
+  }
+  .whatsapp-glow-btn:hover{
+    box-shadow:0 0 26px -2px rgba(57,255,176,0.6), 0 0 0 1px rgba(57,255,176,0.4);
+    transform:translateY(-2px);
+    filter:brightness(1.08);
+  }
+
+  /* ---------- Happy Customer / Verified Buyer photo frame ---------- */
+  .buyer-photo-frame{
+    position:relative;
+    width:100%;
+    height:120px;
+    background-color:#0f172a;
+    border-radius:12px;
+    overflow:hidden;
+    border:1px solid rgba(57,255,176,0.3);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .buyer-photo-frame img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center;
+    background-color:#0f172a;
+  }
+  .verified-buyer-tag{
+    position:absolute; top:6px; left:6px; z-index:2;
+    font-family:'Space Mono',monospace;
+    font-size:9px; letter-spacing:0.05em;
+    background:rgba(57,255,176,0.15);
+    color:var(--neon-green);
+    border:1px solid rgba(57,255,176,0.5);
+    padding:2px 8px; border-radius:9999px;
+    backdrop-filter:blur(4px);
+  }
+
+  /* ---------- Custom interactive cursor (desktop only) ---------- */
+  html.custom-cursor-active, html.custom-cursor-active *{ cursor:none !important; }
+  .custom-cursor{
+    position:fixed; top:0; left:0; width:40px; height:40px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; line-height:1;
+    background:rgba(23,26,36,0.55);
+    border:1px solid rgba(232,193,95,0.45);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    pointer-events:none; z-index:9999;
+    will-change:transform;
+    transition:width .25s ease, height .25s ease, box-shadow .25s ease, border-color .25s ease, opacity .25s ease;
+    opacity:0;
+  }
+  .custom-cursor.visible{ opacity:1; }
+  .custom-cursor.hovering{
+    width:58px; height:58px;
+    font-size:24px;
+    box-shadow:0 0 26px rgba(57,255,176,0.55);
+    border-color:var(--gold);
+  }
+
+  /* ---------- Mobile tap particle burst ---------- */
+  .touch-particle{
+    position:fixed; z-index:9999; pointer-events:none;
+    font-size:22px; line-height:1;
+    transform:translate(-50%,-50%) scale(0.3);
+    filter:drop-shadow(0 0 8px rgba(57,255,176,0.75));
+    animation:touchBurst .7s ease-out forwards;
+  }
+  .touch-particle::before{
+    content:''; position:absolute; inset:-15px; border-radius:50%;
+    border:1px solid rgba(57,255,176,0.55);
+    animation:touchRing .7s ease-out forwards;
+  }
+  @keyframes touchBurst{
+    0%{ transform:translate(-50%,-50%) scale(0.3); opacity:1; }
+    55%{ transform:translate(-50%,-50%) scale(1.25); opacity:0.9; }
+    100%{ transform:translate(-50%,-50%) scale(1.7); opacity:0; }
+  }
+  @keyframes touchRing{
+    0%{ transform:scale(0.4); opacity:0.8; }
+    100%{ transform:scale(2.4); opacity:0; }
+  }
+
+  @media (hover:none), (pointer:coarse){
+    .custom-cursor{ display:none; }
+  }
+
+  /* ---------- Footer 3D map orb ---------- */
+  .map-orb-glow{
+    box-shadow:
+      0 0 40px -6px rgba(57,255,176,0.45),
+      0 0 0 1px rgba(232,193,95,0.35),
+      inset 0 0 30px rgba(0,0,0,0.6);
+    background:#0a0d10;
+    overflow:hidden;
+    transition:box-shadow .4s ease;
+  }
+  .map-orb-glow:hover{
+    box-shadow:
+      0 0 60px -4px rgba(57,255,176,0.65),
+      0 0 0 1px rgba(232,193,95,0.55),
+      inset 0 0 30px rgba(0,0,0,0.6);
+  }
+  .map-orb-ring{
+    border:2px solid transparent;
+    background:
+      linear-gradient(#0a0d10,#0a0d10) padding-box,
+      conic-gradient(from 0deg, rgba(57,255,176,0.8), rgba(232,193,95,0.8), rgba(87,230,224,0.8), rgba(57,255,176,0.8)) border-box;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) padding-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: ringSpin 8s linear infinite;
+  }
+  @keyframes ringSpin{ to{ filter:hue-rotate(360deg); } }
+  .map-scanline{
+    position:absolute; inset:0; border-radius:9999px; overflow:hidden; pointer-events:none;
+  }
+  .map-scanline::before{
+    content:'';
+    position:absolute; left:0; right:0; height:40%;
+    background:linear-gradient(180deg, transparent, rgba(57,255,176,0.35), transparent);
+    animation: scanMove 3.2s ease-in-out infinite;
+  }
+  @keyframes scanMove{
+    0%{ top:-40%; }
+    100%{ top:100%; }
+  }
+
+  /* ---------- Cyber-tech ambient background ---------- */
+  #bg-fx-canvas{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:-3; pointer-events:none; display:block;
+  }
+  /* Flowing "data line" streaks — animated diagonal hairlines */
+  .data-flow-bg{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background-image: repeating-linear-gradient(
+      112deg,
+      rgba(57,255,176,0.06) 0px,
+      rgba(57,255,176,0.06) 1px,
+      transparent 1px,
+      transparent 68px
+    );
+    background-size: 300% 300%;
+    animation: dataFlow 22s linear infinite;
+    mix-blend-mode: screen;
+    opacity:0.55;
+  }
+  @keyframes dataFlow{
+    0%{ background-position: 0% 0%; }
+    100%{ background-position: 60% 60%; }
+  }
+  /* Abstract motherboard circuit-path texture — faint layered grid + nodes */
+  .circuit-bg{
+    position:fixed; inset:0; z-index:-2; pointer-events:none; opacity:0.35;
+    background-image:
+      linear-gradient(rgba(57,255,176,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(57,255,176,0.05) 1px, transparent 1px),
+      radial-gradient(circle at 20% 30%, rgba(57,255,176,0.10) 0, transparent 4px),
+      radial-gradient(circle at 80% 65%, rgba(87,230,224,0.10) 0, transparent 4px),
+      radial-gradient(circle at 55% 85%, rgba(232,193,95,0.08) 0, transparent 4px);
+    background-size: 64px 64px, 64px 64px, 64px 64px, 64px 64px, 64px 64px;
+    mix-blend-mode: screen;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- ============ CYBER-TECH AMBIENT BACKGROUND ============ -->
+<!-- Layer 1: glowing particle network, drawn on canvas, fixed behind all content -->
+<canvas id="bg-fx-canvas" aria-hidden="true"></canvas>
+<!-- Layer 2: animated circuit / flowing data-line texture -->
+<div class="data-flow-bg" aria-hidden="true"></div>
+<div class="circuit-bg" aria-hidden="true"></div>
+
+<!-- ============ LOADING SCREEN ============ -->
+<div id="loading-screen" class="fixed inset-0 z-[100] bg-[var(--ink)] flex flex-col items-center justify-center gap-5">
+  <div class="loader-ring w-14 h-14"></div>
+  <p class="font-display tracking-[0.35em] text-sm text-gold">AL&nbsp;—&nbsp;MADINA</p>
+</div>
+
+<!-- ============ NAVBAR ============ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-blur">
+  <div class="max-w-7xl mx-auto px-5 md:px-10 flex items-center justify-between h-16 md:h-20">
+    <div id="nav-logo-text" class="font-display text-lg md:text-2xl tracking-widest text-gradient-gold">AL-<span id="secret-m-trigger">M</span>ADINA</div>
+    <div class="hidden md:flex items-center gap-9 text-sm tracking-wide text-[var(--muted)]">
+      <a href="#home" class="hover:text-gold transition-colors">Home</a>
+      <a href="#mobiles" data-cursor="phone" class="hover:text-gold transition-colors" onclick="setFilter('Mobiles')">Mobiles</a>
+      <a href="#watches" data-cursor="watch" class="hover:text-gold transition-colors" onclick="setFilter('Watches')">Watches</a>
+      <a href="#features" class="hover:text-gold transition-colors">Why Us</a>
+      <a href="#contact" class="hover:text-gold transition-colors">Contact</a>
+    </div>
+    <a href="#products" class="hidden md:inline-block btn-primary text-xs px-5 py-2.5 rounded-full">Shop Now</a>
+    <button id="menu-btn" class="md:hidden text-gold text-2xl leading-none">☰</button>
+  </div>
+  <div id="mobile-menu" class="hidden md:hidden flex-col gap-4 px-6 pb-6 text-[var(--muted)]">
+    <a href="#home" class="hover:text-gold">Home</a>
+    <a href="#mobiles" data-cursor="phone" onclick="setFilter('Mobiles')" class="hover:text-gold">Mobiles</a>
+    <a href="#watches" data-cursor="watch" onclick="setFilter('Watches')" class="hover:text-gold">Watches</a>
+    <a href="#features" class="hover:text-gold">Why Us</a>
+    <a href="#contact" class="hover:text-gold">Contact</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section id="home" class="relative min-h-[100svh] w-full overflow-hidden ajrak-bg pt-28 pb-16 lg:pt-24 lg:pb-10">
+  <!-- Ambient full-bleed glow, purely decorative, sits behind everything and never intercepts clicks -->
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="absolute -top-24 -right-24 w-[36rem] h-[36rem] rounded-full opacity-30" style="background:radial-gradient(circle, rgba(87,230,224,0.18), transparent 65%);"></div>
+    <div class="absolute -bottom-32 -left-24 w-[30rem] h-[30rem] rounded-full opacity-30" style="background:radial-gradient(circle, rgba(232,193,95,0.16), transparent 65%);"></div>
+    <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] rounded-full opacity-25" style="background:radial-gradient(circle, rgba(57,255,176,0.14), transparent 70%);"></div>
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--ink)] pointer-events-none"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-10 h-full grid grid-cols-1 lg:grid-cols-5 gap-4 lg:gap-10 items-center">
+
+    <!-- LEFT COLUMN — TEXT (60% on desktop, first on mobile) -->
+    <div class="order-1 lg:col-span-3 flex flex-col justify-center text-left">
+      <p id="hero-eyebrow" class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-cyan-300/80 mb-4 opacity-0">
+        <span dir="rtl" lang="ur" class="font-urdu text-xl md:text-2xl leading-none text-gold-2 text-gold">سوبھو دیرو</span>
+        <span class="font-mono text-xs md:text-sm tracking-[0.3em]">- BIGGEST MOBILE SELLING SHOP</span>
+      </p>
+      <h1 id="hero-title" class="font-display text-[15vw] sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] text-gradient-gold opacity-0">
+        AL-MADINA
+      </h1>
+      <p id="hero-sub" class="mt-5 max-w-xl text-[var(--muted)] text-base md:text-lg opacity-0">
+        Premium smartphones and digital watches, curated by <span class="text-gold-2 text-gold">Abu Bakar</span>.
+        Precision engineering meets futuristic design.
+      </p>
+      <div id="hero-cta" class="mt-8 flex flex-wrap gap-4 opacity-0">
+        <a href="#products" class="btn-primary px-7 py-3.5 rounded-full text-sm">Explore Collection</a>
+        <a href="#watches" data-cursor="watch" onclick="setFilter('Watches')" class="btn-outline px-7 py-3.5 rounded-full text-sm">View Watches</a>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN — 3D SCENE (40% on desktop, below text on mobile) -->
+    <div class="order-2 lg:col-span-2 w-full">
+      <div id="hero-canvas-wrap" class="relative w-full h-[320px] sm:h-[420px] lg:h-[600px] mt-6 lg:mt-0">
+        <canvas id="hero-canvas" class="absolute inset-0 w-full h-full"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="hidden lg:block absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-[var(--muted)] text-xs tracking-widest font-mono animate-bounce">SCROLL ↓</div>
+</section>
+
+<div class="ajrak-divider"></div>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="max-w-7xl mx-auto px-5 md:px-10 py-20 md:py-28">
+  <div class="reveal-up text-center mb-14">
+    <p class="font-mono text-xs tracking-[0.35em] text-cyan-300/70 mb-3">TWO WORLDS, ONE STANDARD</p>
+    <h2 class="font-display text-3xl md:text-5xl text-gradient-gold">Our Collections</h2>
+  </div>
+  <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+
+    <!-- CATEGORY 01 — MOBILES -->
+    <div id="mobiles" data-cursor="phone" class="reveal-up cat-card cat-card-cyan rounded-3xl h-auto md:h-[26rem] cursor-pointer"
+         onclick="setFilter('Mobiles'); document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+      <div class="cat-card-grid-overlay"></div>
+      <div class="relative z-10 h-full flex flex-col md:flex-row">
+        <div class="flex-1 flex flex-col justify-center p-8 md:p-10 order-2 md:order-1">
+          <p class="font-mono text-xs tracking-[0.35em] text-cyan-300 uppercase mb-3">Category 01</p>
+          <h3 class="font-display text-3xl md:text-4xl font-bold text-white">Mobiles</h3>
+          <p class="text-[var(--muted)] mt-3 text-sm max-w-xs">Flagship performance, cinematic displays, futuristic design.</p>
+        </div>
+        <div class="cat-card-art order-1 md:order-2">
+          <div class="cat-card-art-glow cat-card-art-glow-cyan"></div>
+          <svg viewBox="0 0 220 320" class="cat-card-svg" aria-hidden="true">
+            <defs>
+              <filter id="phoneGlow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <!-- offset ghost contour (wireframe double-line effect) -->
+            <rect x="30" y="14" width="140" height="292" rx="24" fill="none" stroke="#57e6e0" stroke-width="1" opacity="0.35"/>
+            <!-- main phone body -->
+            <rect x="24" y="8" width="140" height="292" rx="24" fill="#0c0f14" stroke="#e8c15f" stroke-width="2" filter="url(#phoneGlow)"/>
+            <!-- screen -->
+            <rect x="36" y="30" width="116" height="248" rx="10" fill="none" stroke="#57e6e0" stroke-width="1.2" opacity="0.8"/>
+            <!-- camera dot -->
+            <circle cx="94" cy="19" r="3" fill="none" stroke="#57e6e0" stroke-width="1"/>
+            <!-- HUD UI lines on screen -->
+            <line x1="48" y1="52" x2="140" y2="52" stroke="#e8c15f" stroke-width="1" opacity="0.6"/>
+            <line x1="48" y1="66" x2="118" y2="66" stroke="#57e6e0" stroke-width="1" opacity="0.5"/>
+            <rect x="48" y="86" width="104" height="60" rx="6" fill="none" stroke="#e8c15f" stroke-width="1" opacity="0.5"/>
+            <line x1="48" y1="160" x2="130" y2="160" stroke="#57e6e0" stroke-width="1" opacity="0.4"/>
+            <line x1="48" y1="174" x2="150" y2="174" stroke="#57e6e0" stroke-width="1" opacity="0.4"/>
+            <circle cx="94" cy="220" r="26" fill="none" stroke="#e8c15f" stroke-width="1.4" opacity="0.7"/>
+            <circle cx="94" cy="220" r="16" fill="none" stroke="#57e6e0" stroke-width="1" opacity="0.6"/>
+            <!-- blueprint grid crossing the device -->
+            <line x1="24" y1="90" x2="164" y2="90" stroke="#57e6e0" stroke-width="0.5" opacity="0.15"/>
+            <line x1="24" y1="200" x2="164" y2="200" stroke="#57e6e0" stroke-width="0.5" opacity="0.15"/>
+            <line x1="70" y1="8" x2="70" y2="300" stroke="#e8c15f" stroke-width="0.5" opacity="0.12"/>
+            <line x1="118" y1="8" x2="118" y2="300" stroke="#e8c15f" stroke-width="0.5" opacity="0.12"/>
+            <!-- HUD corner brackets -->
+            <path d="M6 6 L6 26 M6 6 L26 6" stroke="#57e6e0" stroke-width="2" fill="none"/>
+            <path d="M214 314 L214 294 M214 314 L194 314" stroke="#57e6e0" stroke-width="2" fill="none"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY 02 — DIGITAL WATCHES -->
+    <div id="watches" data-cursor="watch" class="reveal-up cat-card cat-card-gold rounded-3xl h-auto md:h-[26rem] cursor-pointer"
+         onclick="setFilter('Watches'); document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+      <div class="cat-card-grid-overlay"></div>
+      <div class="relative z-10 h-full flex flex-col md:flex-row">
+        <div class="flex-1 flex flex-col justify-center p-8 md:p-10 order-2 md:order-1">
+          <p class="font-mono text-xs tracking-[0.35em] text-cyan-300 uppercase mb-3">Category 02</p>
+          <h3 class="font-display text-3xl md:text-4xl font-bold text-white">Digital Watches</h3>
+          <p class="text-[var(--muted)] mt-3 text-sm max-w-xs">Precision timekeeping wrapped in premium craftsmanship.</p>
+        </div>
+        <div class="cat-card-art order-1 md:order-2">
+          <div class="cat-card-art-glow cat-card-art-glow-gold"></div>
+          <svg viewBox="0 0 260 300" class="cat-card-svg" aria-hidden="true">
+            <defs>
+              <filter id="watchGlow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <!-- straps -->
+            <path d="M105 8 L155 8 L146 66 L114 66 Z" fill="#0c0f14" stroke="#e8c15f" stroke-width="1.5" opacity="0.85"/>
+            <path d="M105 292 L155 292 L146 234 L114 234 Z" fill="#0c0f14" stroke="#e8c15f" stroke-width="1.5" opacity="0.85"/>
+            <!-- offset ghost contour -->
+            <circle cx="130" cy="150" r="85" fill="none" stroke="#57e6e0" stroke-width="1" opacity="0.3"/>
+            <!-- watch case -->
+            <circle cx="130" cy="150" r="80" fill="#0c0f14" stroke="#e8c15f" stroke-width="2.2" filter="url(#watchGlow)"/>
+            <!-- bezel tick marks -->
+            <g stroke="#e8c15f" stroke-width="1.5" opacity="0.7">
+              <line x1="130" y1="76" x2="130" y2="88"/>
+              <line x1="130" y1="212" x2="130" y2="224"/>
+              <line x1="56" y1="150" x2="68" y2="150"/>
+              <line x1="192" y1="150" x2="204" y2="150"/>
+              <line x1="79" y1="99" x2="87" y2="107"/>
+              <line x1="173" y1="193" x2="181" y2="201"/>
+              <line x1="181" y1="99" x2="173" y2="107"/>
+              <line x1="87" y1="193" x2="79" y2="201"/>
+            </g>
+            <!-- inner face -->
+            <circle cx="130" cy="150" r="58" fill="none" stroke="#57e6e0" stroke-width="1.2" opacity="0.6"/>
+            <!-- digital cyber numerals -->
+            <text x="130" y="145" text-anchor="middle" font-family="'Space Mono',monospace" font-size="30" fill="#57e6e0" opacity="0.95">12:04</text>
+            <text x="130" y="172" text-anchor="middle" font-family="'Space Mono',monospace" font-size="11" fill="#e8c15f" letter-spacing="2" opacity="0.8">AL-MADINA</text>
+            <!-- blueprint grid crossing the device -->
+            <line x1="30" y1="150" x2="230" y2="150" stroke="#57e6e0" stroke-width="0.5" opacity="0.12"/>
+            <line x1="130" y1="40" x2="130" y2="260" stroke="#e8c15f" stroke-width="0.5" opacity="0.12"/>
+            <!-- HUD corner brackets -->
+            <path d="M8 8 L8 28 M8 8 L28 8" stroke="#57e6e0" stroke-width="2" fill="none"/>
+            <path d="M252 292 L252 272 M252 292 L232 292" stroke="#57e6e0" stroke-width="2" fill="none"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ PRODUCTS ============ -->
+<section id="products" class="max-w-7xl mx-auto px-5 md:px-10 py-16 md:py-24">
+  <div class="reveal-up flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+    <div>
+      <p class="font-mono text-xs tracking-[0.35em] text-cyan-300/70 mb-3">THE STORE</p>
+      <h2 class="font-display text-3xl md:text-5xl text-gradient-gold">Live Inventory</h2>
+    </div>
+    <div class="flex gap-6 font-display text-sm tracking-wide">
+      <button class="tab-btn active pb-1" data-filter="All" onclick="setFilter('All')">All</button>
+      <button class="tab-btn pb-1" data-filter="Mobiles" data-cursor="phone" onclick="setFilter('Mobiles')">Mobiles</button>
+      <button class="tab-btn pb-1" data-filter="Watches" data-cursor="watch" onclick="setFilter('Watches')">Watches</button>
+    </div>
+  </div>
+
+  <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[200px]">
+    <!-- Firestore products render here -->
+  </div>
+
+  <div id="products-empty" class="hidden text-center py-20 text-[var(--muted)]">
+    <p class="font-display text-xl mb-2 text-gold">No products yet</p>
+    <p class="text-sm">Abu Bakar is curating the collection. Check back soon.</p>
+  </div>
+</section>
+
+<div class="ajrak-divider"></div>
+
+<!-- ============ FEATURES ============ -->
+<section id="features" class="max-w-7xl mx-auto px-5 md:px-10 py-20 md:py-28">
+  <div class="reveal-up text-center mb-14">
+    <p class="font-mono text-xs tracking-[0.35em] text-cyan-300/70 mb-3">WHY AL-MADINA</p>
+    <h2 class="font-display text-3xl md:text-5xl text-gradient-gold">Built On Trust</h2>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="reveal-up glass rounded-xl p-7 glow-gold">
+      <div class="text-3xl mb-4">◈</div>
+      <h4 class="font-display text-gold mb-2">100% Genuine</h4>
+      <p class="text-sm text-[var(--muted)]">Every unit verified and sourced through authorized channels.</p>
+    </div>
+    <div class="reveal-up glass rounded-xl p-7 glow-gold">
+      <div class="text-3xl mb-4">⌁</div>
+      <h4 class="font-display text-gold mb-2">Fast Delivery</h4>
+      <p class="text-sm text-[var(--muted)]">Quick, careful dispatch across Sindh and beyond.</p>
+    </div>
+    <div class="reveal-up glass rounded-xl p-7 glow-gold">
+      <div class="text-3xl mb-4">⛨</div>
+      <h4 class="font-display text-gold mb-2">Warranty Backed</h4>
+      <p class="text-sm text-[var(--muted)]">Manufacturer warranty honored on every product.</p>
+    </div>
+    <div class="reveal-up glass rounded-xl p-7 glow-gold">
+      <div class="text-3xl mb-4">☏</div>
+      <h4 class="font-display text-gold mb-2">Personal Support</h4>
+      <p class="text-sm text-[var(--muted)]">Talk directly to Abu Bakar for guidance before you buy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT / FOOTER ============ -->
+<footer id="contact" class="border-t border-[rgba(232,193,95,0.12)] mt-10 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-5 md:px-10 py-14 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+    <!-- LEFT: standard footer info (brand, links, contact, social) -->
+    <div class="lg:col-span-7 grid sm:grid-cols-3 gap-10">
+      <div>
+        <div class="font-display text-xl text-gradient-gold mb-3">AL-MADINA</div>
+        <p class="text-sm text-[var(--muted)] max-w-xs">Premium mobiles &amp; digital watches. Owned and operated by Abu Bakar, Sindh, Pakistan.</p>
+        <div class="flex gap-3 mt-5 flex-wrap">
+          <a id="social-facebook" href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="social-icon-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.5 9.9v-7H7.9V12h2.6V9.8c0-2.6 1.6-4 3.9-4 1.1 0 2.3.2 2.3.2v2.5h-1.3c-1.3 0-1.7.8-1.7 1.6V12h2.9l-.5 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg>
+          </a>
+          <a id="social-tiktok" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="social-icon-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16.5 3c.3 2 1.7 3.6 3.7 4v3a7 7 0 0 1-4-1.3v6.6a5.7 5.7 0 1 1-5.7-5.7c.3 0 .6 0 .9.1v3a2.7 2.7 0 1 0 1.9 2.6V3h3.2z"/></svg>
+          </a>
+          <a id="social-whatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="social-icon-btn">
+            <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.386.697 4.61 1.902 6.481L4 29l7.694-1.87A11.93 11.93 0 0 0 16.001 27C22.629 27 28 21.627 28 15S22.629 3 16.001 3zm.001 21.6a9.55 9.55 0 0 1-4.87-1.34l-.35-.207-4.566 1.11 1.127-4.463-.228-.366A9.56 9.56 0 1 1 25.6 15c0 5.294-4.307 9.6-9.598 9.6zm5.264-7.17c-.288-.145-1.703-.84-1.967-.937-.264-.097-.456-.145-.648.145-.192.29-.744.937-.912 1.13-.168.193-.336.217-.624.072-.288-.145-1.215-.448-2.314-1.428-.855-.762-1.432-1.703-1.6-1.99-.168-.29-.018-.446.126-.59.13-.13.288-.338.432-.507.144-.169.192-.29.288-.483.096-.193.048-.362-.024-.507-.072-.145-.648-1.562-.888-2.14-.234-.562-.472-.486-.648-.495l-.552-.01c-.192 0-.504.072-.768.362-.264.29-1.008.986-1.008 2.404 0 1.418 1.032 2.788 1.176 2.98.144.193 2.03 3.098 4.918 4.344.687.297 1.222.474 1.64.607.689.219 1.316.188 1.812.114.553-.083 1.703-.696 1.943-1.369.24-.673.24-1.25.168-1.37-.072-.121-.264-.193-.552-.338z"/></svg>
+          </a>
+          <a id="social-instagram" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-icon-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 5.8a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6zM16.8 6.9a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"/><path d="M17 2H7a5 5 0 0 0-5 5v10a5 5 0 0 0 5 5h10a5 5 0 0 0 5-5V7a5 5 0 0 0-5-5zm3.4 15a3.4 3.4 0 0 1-3.4 3.4H7A3.4 3.4 0 0 1 3.6 17V7A3.4 3.4 0 0 1 7 3.6h10A3.4 3.4 0 0 1 20.4 7v10z"/></svg>
+          </a>
+          <a id="social-snapchat" href="#" target="_blank" rel="noopener noreferrer" aria-label="Snapchat" class="social-icon-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2c3 0 5 2.3 5 5.6 0 1 .1 1.9.2 2.4.6.2 1.6.2 2.1.9.2.3.1.7-.2.9-.4.3-1 .4-1.4.6-.1.5 0 .9.2 1.2.6.9 1.7 1.3 2.6 1.6.3.1.5.4.4.7-.2.6-1.2.9-2 1.1-.1.3-.1.6-.2.9-.1.3-.4.4-.7.4-.6 0-1.2-.1-1.7 0-.6.2-1.1.7-1.7 1.1-.9.6-2 1-3.2 1s-2.3-.4-3.2-1c-.6-.4-1.1-.9-1.7-1.1-.5-.1-1.1 0-1.7 0-.3 0-.6-.1-.7-.4-.1-.3-.1-.6-.2-.9-.8-.2-1.8-.5-2-1.1-.1-.3.1-.6.4-.7.9-.3 2-.7 2.6-1.6.2-.3.3-.7.2-1.2-.4-.2-1-.3-1.4-.6-.3-.2-.4-.6-.2-.9.5-.7 1.5-.7 2.1-.9.1-.5.2-1.4.2-2.4C7 4.3 9 2 12 2z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h5 class="font-display text-gold text-sm mb-3 tracking-widest">CONTACT</h5>
+        <p class="text-sm text-[var(--muted)]">WhatsApp: <a href="https://wa.me/923000000000" target="_blank" class="hover:text-gold">+92 300 0000000</a></p>
+        <p class="text-sm text-[var(--muted)] mt-1">Email: contact@al-madina.store</p>
+      </div>
+      <div>
+        <h5 class="font-display text-gold text-sm mb-3 tracking-widest">STORE</h5>
+        <p class="text-sm text-[var(--muted)]">Sindh, Pakistan</p>
+        <p class="text-sm text-[var(--muted)] mt-1">Open Daily · 11:00 AM – 10:00 PM</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: "Meet the Owner" profile + glowing circular holographic 3D map -->
+    <div class="lg:col-span-5 flex flex-col sm:flex-row items-center justify-center gap-10 sm:gap-8">
+
+      <!-- Owner profile frame -->
+      <div class="flex flex-col items-center">
+        <div class="owner-frame-wrap">
+          <div class="owner-frame-ring"></div>
+          <div class="owner-frame">
+            <img id="owner-photo-img" src="images/abu-bakar.jpg" alt="Abu Bakar - Owner of Al-Madina"
+                 data-fallback-stage="0" onerror="handleOwnerImageError(this)" />
+          </div>
+        </div>
+        <p class="font-display text-xs tracking-[0.3em] text-gold mt-5">MEET THE OWNER</p>
+        <p class="text-xs text-[var(--muted)] mt-1">Abu Bakar</p>
+      </div>
+
+      <!-- Glowing circular holographic 3D map -->
+      <div class="flex flex-col items-center">
+        <div id="map-orb" class="relative rounded-full w-56 h-56 sm:w-64 sm:h-64 lg:w-72 lg:h-72 map-orb-glow">
+          <canvas id="map-canvas" class="absolute inset-0 w-full h-full rounded-full"></canvas>
+          <div class="map-scanline"></div>
+          <div class="absolute inset-0 rounded-full pointer-events-none map-orb-ring"></div>
+        </div>
+        <p class="font-display text-xs tracking-[0.3em] text-gold mt-5">FIND US</p>
+        <p id="footer-location-text" class="text-xs text-[var(--muted)] mt-1 text-center max-w-[14rem] flex items-center justify-center gap-1.5 flex-wrap">
+          <span>Al-Madina Store ·</span>
+          <span dir="rtl" lang="ur" class="font-urdu text-sm leading-none text-gold-2 text-gold">سوبھو دیرو، سندھ</span>
+        </p>
+        <a href="https://maps.google.com" target="_blank" class="btn-outline mt-3 rounded-full px-5 py-2 text-xs">View on Google Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center text-xs text-[var(--muted)] pb-6">
+    © <span id="year"></span> Al-Madina. All rights reserved.
+  </div>
+
+  <!-- Hard-locked developer credit — static, immutable, independent of any database -->
+  <div class="dev-credit-bar">
+    <p class="dev-credit-text">Developed by Junaid Maroof Memon&nbsp;|&nbsp;Contact: 03303059895</p>
+  </div>
+</footer>
+
+<!-- ============ PRODUCT DETAILS MODAL ============ -->
+<div id="product-modal" class="hidden fixed inset-0 z-[80] modal-backdrop items-center justify-center p-4">
+  <div class="glass rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto relative">
+    <button onclick="closeProductModal()" class="absolute top-4 right-4 text-2xl text-[var(--muted)] hover:text-gold z-10">&times;</button>
+    <div id="modal-body" class="grid md:grid-cols-2 gap-0"></div>
+  </div>
+</div>
+
+<!-- ============ ADMIN LOGIN MODAL ============ -->
+<div id="admin-login-modal" class="hidden fixed inset-0 z-[90] modal-backdrop items-center justify-center p-4">
+  <div class="glass rounded-2xl max-w-sm w-full p-8 relative">
+    <button onclick="closeAdminLogin()" class="absolute top-4 right-4 text-xl text-[var(--muted)] hover:text-gold">&times;</button>
+    <h3 class="font-display text-gold text-xl mb-1">Admin Access</h3>
+    <p class="text-xs text-[var(--muted)] mb-5">Authorized personnel only.</p>
+    <input id="admin-pass-input" type="password" placeholder="Enter admin password" class="w-full rounded-lg px-4 py-3 text-sm mb-3" onkeydown="if(event.key==='Enter') tryAdminLogin()" />
+    <p id="admin-login-error" class="hidden text-xs text-red-400 mb-3">Incorrect password. Try again.</p>
+    <button onclick="tryAdminLogin()" class="btn-primary w-full rounded-lg py-3 text-sm">Unlock Dashboard</button>
+  </div>
+</div>
+
+<!-- ============ ADMIN DASHBOARD ============ -->
+<div id="admin-panel" class="hidden fixed inset-0 z-[95] bg-[var(--ink)] overflow-y-auto">
+  <div class="max-w-6xl mx-auto px-5 md:px-10 py-10">
+    <div class="flex items-center justify-between mb-10">
+      <div>
+        <p class="font-mono text-xs tracking-widest text-cyan-300/70">ADMIN DASHBOARD</p>
+        <h2 class="font-display text-2xl md:text-3xl text-gradient-gold">Welcome, Abu Bakar</h2>
+      </div>
+      <button onclick="closeAdminPanel()" class="btn-outline rounded-full px-5 py-2 text-sm">Exit to Store</button>
+    </div>
+
+    <!-- Site Settings -->
+    <div class="glass rounded-2xl p-6 md:p-8 mb-10">
+      <h3 class="font-display text-lg text-gold mb-2">Site Settings</h3>
+      <p class="text-xs mb-6" style="color:#e2e4ea;">Controls the footer map's location text and the "Meet the Owner" photo — both save instantly and persist across reloads.</p>
+      <form id="site-settings-form" class="grid md:grid-cols-2 gap-5" onsubmit="handleSaveSettings(event)">
+        <div class="md:col-span-2">
+          <label class="block text-xs mb-1.5">Footer Map Location Text</label>
+          <input id="f-setting-location" type="text" placeholder='e.g. Al-Madina Store · Subah Dero, Sindh (leave blank to keep the default bilingual text)' class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs mb-1.5">Owner Profile Photo <span class="text-[10px]">(filename like "owner.jpg", a full URL, or leave blank for the default avatar)</span></label>
+          <input id="f-setting-owner-img" type="text" placeholder="e.g. owner.jpg or full image URL" class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs mb-1.5">WhatsApp Chat/Group Link <span class="text-[10px]">(controls both the floating WhatsApp button and the footer WhatsApp icon — a plain number like 923001234567, or a full chat.whatsapp.com group link)</span></label>
+          <input id="f-setting-whatsapp" type="text" placeholder="e.g. 923001234567 or https://chat.whatsapp.com/..." class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div class="md:col-span-2 border-t border-[rgba(232,193,95,0.15)] pt-5 mt-1">
+          <p class="text-xs font-display tracking-widest text-gold mb-4">FOOTER SOCIAL LINKS</p>
+        </div>
+        <div>
+          <label class="block text-xs mb-1.5">Facebook Page URL</label>
+          <input id="f-setting-facebook" type="text" placeholder="e.g. https://facebook.com/almadina" class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs mb-1.5">TikTok Profile URL</label>
+          <input id="f-setting-tiktok" type="text" placeholder="e.g. https://tiktok.com/@almadina" class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs mb-1.5">Instagram Profile URL</label>
+          <input id="f-setting-instagram" type="text" placeholder="e.g. https://instagram.com/almadina" class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs mb-1.5">Snapchat Profile URL</label>
+          <input id="f-setting-snapchat" type="text" placeholder="e.g. https://snapchat.com/add/almadina" class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div class="md:col-span-2 flex items-center gap-4">
+          <button type="submit" class="btn-primary rounded-full px-8 py-3 text-sm">Save Settings</button>
+          <p id="settings-msg" class="text-xs"></p>
+        </div>
+      </form>
+    </div>
+
+    <!-- Add Product Form -->
+    <div class="glass rounded-2xl p-6 md:p-8 mb-10">
+      <h3 class="font-display text-lg text-gold mb-6">Add New Product</h3>
+      <form id="add-product-form" class="grid md:grid-cols-2 gap-5" onsubmit="handleAddProduct(event)">
+        <div>
+          <label class="block text-xs text-[var(--muted)] mb-1.5">Title</label>
+          <input required id="f-title" type="text" placeholder="e.g. Chrono X Digital Watch" class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted)] mb-1.5">Price (PKR)</label>
+          <input required id="f-price" type="number" min="0" step="1" placeholder="e.g. 24999" class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted)] mb-1.5">Category</label>
+          <select required id="f-category" class="w-full rounded-lg px-4 py-2.5 text-sm">
+            <option value="">Select category</option>
+            <option value="Mobiles">Mobiles</option>
+            <option value="Watches">Watches</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted)] mb-1.5">Stock Status</label>
+          <select id="f-stock" class="w-full rounded-lg px-4 py-2.5 text-sm">
+            <option value="In Stock">In Stock</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="Out of Stock">Out of Stock</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-[var(--muted)] mb-1.5">Description</label>
+          <textarea required id="f-desc" rows="3" placeholder="Short product description..." class="w-full rounded-lg px-4 py-2.5 text-sm resize-none"></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-[var(--muted)] mb-1.5">Product Images <span class="text-[10px]">(select 3 to 5 photos from your gallery — uploads to the cloud automatically when online, or stores directly on this device when offline)</span></label>
+          <input id="f-images" type="file" accept="image/*" multiple
+                 class="w-full rounded-lg px-4 py-2.5 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[var(--gold)] file:text-[#14120a] file:text-xs file:font-semibold file:cursor-pointer cursor-pointer"
+                 onchange="handleImageFilesSelected(event)" />
+          <div id="image-preview-row" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-[var(--muted)] mb-1.5">Customer Buyer Image <span class="text-[10px]">(optional — shows a "Verified Buyer" badge on this product)</span></label>
+          <input id="f-buyer-img" type="text" placeholder="e.g. sara-buyer.jpg (optional)" class="w-full rounded-lg px-4 py-2.5 text-sm" />
+        </div>
+        <div class="md:col-span-2 flex items-center gap-4">
+          <button type="submit" id="submit-product-btn" class="btn-primary rounded-full px-8 py-3 text-sm">Add Product</button>
+          <p id="form-msg" class="text-xs"></p>
+        </div>
+      </form>
+    </div>
+
+    <!-- Product Management Table -->
+    <div class="glass rounded-2xl p-6 md:p-8">
+      <div id="storage-mode-badge-row" class="text-right mb-1">
+        <span id="storage-mode-badge" class="text-[10px] font-mono text-gold/80">● checking storage…</span>
+      </div>
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="font-display text-lg text-gold">Active Listings</h3>
+        <span id="admin-count" class="text-xs text-[var(--muted)] font-mono">0 items</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[600px]">
+          <thead>
+            <tr class="text-left text-[var(--muted)] text-xs uppercase tracking-wider border-b border-[rgba(232,193,95,0.15)]">
+              <th class="py-3 pr-4">Image</th>
+              <th class="py-3 pr-4">Title</th>
+              <th class="py-3 pr-4">Category</th>
+              <th class="py-3 pr-4">Price</th>
+              <th class="py-3 pr-4">Stock</th>
+              <th class="py-3 pr-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FLOATING WHATSAPP BUTTON ============ -->
+<!-- href is a safe hardcoded fallback by default; JS overwrites it dynamically
+     once site settings (Local Storage or Firestore) have loaded — see
+     applySiteSettings() / buildFloatingWhatsAppHref() below. -->
+<a id="floating-whatsapp-btn" href="https://wa.me/923000000000?text=Salam%20Al-Madina%20Store!"
+   target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" class="floating-whatsapp-btn">
+  <span class="floating-whatsapp-pulse" aria-hidden="true"></span>
+  <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true">
+    <path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.386.697 4.61 1.902 6.481L4 29l7.694-1.87A11.93 11.93 0 0 0 16.001 27C22.629 27 28 21.627 28 15S22.629 3 16.001 3zm.001 21.6a9.55 9.55 0 0 1-4.87-1.34l-.35-.207-4.566 1.11 1.127-4.463-.228-.366A9.56 9.56 0 1 1 25.6 15c0 5.294-4.307 9.6-9.598 9.6zm5.264-7.17c-.288-.145-1.703-.84-1.967-.937-.264-.097-.456-.145-.648.145-.192.29-.744.937-.912 1.13-.168.193-.336.217-.624.072-.288-.145-1.215-.448-2.314-1.428-.855-.762-1.432-1.703-1.6-1.99-.168-.29-.018-.446.126-.59.13-.13.288-.338.432-.507.144-.169.192-.29.288-.483.096-.193.048-.362-.024-.507-.072-.145-.648-1.562-.888-2.14-.234-.562-.472-.486-.648-.495l-.552-.01c-.192 0-.504.072-.768.362-.264.29-1.008.986-1.008 2.404 0 1.418 1.032 2.788 1.176 2.98.144.193 2.03 3.098 4.918 4.344.687.297 1.222.474 1.64.607.689.219 1.316.188 1.812.114.553-.083 1.703-.696 1.943-1.369.24-.673.24-1.25.168-1.37-.072-.121-.264-.193-.552-.338z"/>
+  </svg>
+</a>
+
+<script>
+/* =====================================================================
+   CUSTOM INTERACTIVE CURSOR + MOBILE TOUCH EFFECTS
+   Desktop: a lerped mini watch/phone cursor follower that swaps icon
+   depending on which product section is under the pointer, and grows
+   with a glow over clickable elements.
+   Touch devices: the follower is disabled entirely (perf + it makes no
+   sense on touch), and instead every tap bursts a tiny tech-themed
+   particle + ripple from the exact touch point.
+===================================================================== */
+(function initCursorAndTouchFX() {
+  // BUG FIX: the old check OR'd in raw touch-point sniffing
+  // ("ontouchstart" in window && maxTouchPoints > 0), which is true on any
+  // touchscreen-equipped laptop even when a mouse is the primary input —
+  // wrongly disabling the desktop cursor there. matchMedia's (hover)/(pointer)
+  // queries reflect the OS's *primary* input device, which is what actually
+  // matters here, so it's trusted first; raw touch-point sniffing is only
+  // used as a last resort if the browser doesn't support matchMedia at all.
+  const pointerQuery = window.matchMedia("(hover: none), (pointer: coarse)");
+  const hasTouchPoints = ("maxTouchPoints" in navigator) && navigator.maxTouchPoints > 0;
+  const isTouchDevice = (typeof pointerQuery.matches === "boolean")
+    ? pointerQuery.matches
+    : (hasTouchPoints && "ontouchstart" in window);
+
+  if (!isTouchDevice) {
+    // ---- Desktop: custom cursor follower ----
+    document.documentElement.classList.add("custom-cursor-active");
+
+    const cursorEl = document.createElement("div");
+    cursorEl.className = "custom-cursor";
+    cursorEl.setAttribute("aria-hidden", "true");
+    cursorEl.innerHTML = `<span id="cursor-glyph">📱</span>`;
+    document.body.appendChild(cursorEl);
+    const glyphEl = cursorEl.querySelector("#cursor-glyph");
+
+    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+    let curX = mouseX, curY = mouseY;
+    const HOVER_SELECTOR = 'a, button, input, select, textarea, [onclick], .glow-gold, .cursor-pointer';
+
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorEl.classList.add("visible");
+
+      const cursorTarget = e.target.closest("[data-cursor]");
+      glyphEl.textContent = cursorTarget && cursorTarget.dataset.cursor === "watch" ? "⌚" : "📱";
+
+      const isHovering = e.target.closest(HOVER_SELECTOR);
+      cursorEl.classList.toggle("hovering", !!isHovering);
+    });
+
+    document.addEventListener("mouseleave", () => cursorEl.classList.remove("visible"));
+    document.addEventListener("mouseenter", () => cursorEl.classList.add("visible"));
+
+    (function lerpCursor() {
+      curX += (mouseX - curX) * 0.18;
+      curY += (mouseY - curY) * 0.18;
+      cursorEl.style.transform = `translate(${curX}px, ${curY}px) translate(-50%,-50%)`;
+      requestAnimationFrame(lerpCursor);
+    })();
+
+  } else {
+    // ---- Mobile/touch: lightweight tap particle burst ----
+    const TOUCH_GLYPHS = ["📱", "⌚"];
+
+    function spawnTouchParticle(x, y) {
+      const el = document.createElement("div");
+      el.className = "touch-particle";
+      el.textContent = TOUCH_GLYPHS[Math.floor(Math.random() * TOUCH_GLYPHS.length)];
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      document.body.appendChild(el);
+      el.addEventListener("animationend", () => el.remove(), { once: true });
+      // Safety cleanup in case animationend doesn't fire for any reason
+      setTimeout(() => el.remove(), 900);
+    }
+
+    document.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      spawnTouchParticle(t.clientX, t.clientY);
+    }, { passive: true });
+  }
+})();
+
+/* =====================================================================
+   FIREBASE CONFIGURATION
+   Replace the values below with your own Firebase project credentials
+   (Firebase Console → Project Settings → General → Your apps → SDK config).
+   Firestore must be enabled in "Native mode" for this to work.
+===================================================================== */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+let allProducts = [];     // live cache of all products, from whichever engine is active
+let currentFilter = "All";
+const ADMIN_PASSWORD = "Sobodero number one shop 786786";
+
+/* =====================================================================
+   HYBRID STORAGE ENGINE
+   Automatically decides which backend runs the store:
+   - If firebaseConfig above still contains placeholder values (or is
+     incomplete), every CRUD action transparently uses window.localStorage
+     instead — the site stays fully functional with zero setup.
+   - The instant real Firebase credentials are pasted in, this same code
+     switches to live Firestore automatically on next page load, with no
+     other changes required anywhere else in the app.
+===================================================================== */
+const LOCAL_PRODUCTS_KEY = "almadina_products_v1";
+const FIREBASE_PLACEHOLDER_VALUES = [
+  "YOUR_API_KEY", "YOUR_PROJECT_ID", "YOUR_SENDER_ID", "YOUR_APP_ID",
+  "YOUR_PROJECT_ID.firebaseapp.com", "YOUR_PROJECT_ID.appspot.com"
+];
+
+function isFirebaseConfigured(cfg) {
+  if (!cfg) return false;
+  return Object.values(cfg).every(v => typeof v === "string" && v.trim() !== "")
+    && Object.values(cfg).every(v => !FIREBASE_PLACEHOLDER_VALUES.includes(v));
+}
+
+let storageMode = "local"; // "local" | "firebase" — set once at init, drives every CRUD call below
+let db = null, productsRef = null;
+
+function readLocalProducts() {
+  try {
+    const raw = localStorage.getItem(LOCAL_PRODUCTS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    console.error("LocalStorage read error:", e);
+    return [];
+  }
+}
+function writeLocalProducts(list) {
+  try {
+    localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(list));
+    return true;
+  } catch (e) {
+    // Most commonly a QuotaExceededError — localStorage typically caps at
+    // 5-10MB per origin. Returning false (rather than silently swallowing
+    // this) lets storageAddProduct() surface a real, visible error instead
+    // of the admin believing a product saved when it actually didn't.
+    console.error("LocalStorage write error (likely quota exceeded):", e);
+    return false;
+  }
+}
+function refreshFromLocal() {
+  allProducts = readLocalProducts().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  renderProductGrid();
+  renderAdminTable();
+}
+
+function initStorageEngine() {
+  let firebaseReady = false;
+
+  // BUG FIX: previously, if firebaseConfig looked "filled in" but was actually
+  // malformed or invalid, firebase.initializeApp()/firestore() could throw
+  // synchronously — since this function runs at the top of the script, an
+  // uncaught throw here would have silently killed every line of JS below it
+  // (product rendering, the Three.js hero, GSAP, the cursor system — all of
+  // it). Wrapping in try/catch guarantees a bad config degrades gracefully
+  // to Local Storage instead of breaking the entire site.
+  if (isFirebaseConfigured(firebaseConfig)) {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      productsRef = db.collection("products");
+      firebaseReady = true;
+    } catch (err) {
+      console.error("Firebase initialization failed — falling back to Local Storage:", err);
+      firebaseReady = false;
+    }
+  }
+
+  if (firebaseReady) {
+    storageMode = "firebase";
+    try {
+      productsRef.orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+        allProducts = [];
+        snapshot.forEach((doc) => allProducts.push({ id: doc.id, ...doc.data() }));
+        renderProductGrid();
+        renderAdminTable();
+      }, (err) => {
+        // Network/permission errors surface here (e.g. wrong project, bad
+        // Firestore rules) — this only fires *after* init succeeded, so it
+        // can't be caught by the try/catch above; handled separately.
+        console.error("Firestore sync error:", err);
+        document.getElementById("products-grid").innerHTML =
+          `<div class="col-span-full text-center text-sm text-red-400 py-10">
+             Could not connect to the store database. Check your Firebase configuration.
+           </div>`;
+      });
+    } catch (err) {
+      console.error("Firestore subscription failed — falling back to Local Storage:", err);
+      storageMode = "local";
+      refreshFromLocal();
+      attachLocalProductSync();
+    }
+  } else {
+    storageMode = "local";
+    refreshFromLocal();
+    attachLocalProductSync();
+  }
+
+  updateStorageModeBadge();
+  initSettingsEngine(); // site settings (footer location + owner photo) follow the same engine choice
+}
+
+function attachLocalProductSync() {
+  // Keeps multiple open tabs on the same browser in sync with each other
+  window.addEventListener("storage", (e) => {
+    if (e.key === LOCAL_PRODUCTS_KEY) refreshFromLocal();
+  });
+}
+
+function updateStorageModeBadge() {
+  const badge = document.getElementById("storage-mode-badge");
+  if (!badge) return;
+  badge.textContent = storageMode === "firebase" ? "● Firebase (Live)" : "● Local Storage (Offline)";
+  badge.className = storageMode === "firebase"
+    ? "text-[10px] font-mono text-cyan-300/80"
+    : "text-[10px] font-mono text-gold/80";
+}
+
+/* Unified CRUD calls used by the rest of the app — the caller never needs
+   to know or care whether local storage or Firestore is doing the work. */
+async function storageAddProduct(data) {
+  if (storageMode === "firebase") {
+    await productsRef.add({ ...data, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+  } else {
+    const list = readLocalProducts();
+    const id = "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    list.unshift({ id, ...data, createdAt: Date.now() });
+    const ok = writeLocalProducts(list);
+    if (!ok) {
+      throw new Error("Local storage is full. Please delete a few older products, or connect Firebase for unlimited storage.");
+    }
+    refreshFromLocal();
+  }
+}
+async function storageDeleteProduct(id) {
+  if (storageMode === "firebase") {
+    await productsRef.doc(id).delete();
+  } else {
+    writeLocalProducts(readLocalProducts().filter(p => p.id !== id));
+    refreshFromLocal();
+  }
+}
+
+/* =====================================================================
+   SITE SETTINGS ENGINE (footer location text + owner profile photo)
+   Rides on the exact same hybrid engine decision made above: Firestore
+   doc "settings/site" when firebaseReady, otherwise a second localStorage
+   key — so these two fields persist across reloads either way, and stay
+   in sync in real time via the same onSnapshot / storage-event pattern
+   already used for products.
+===================================================================== */
+const LOCAL_SETTINGS_KEY = "almadina_settings_v1";
+let siteSettings = { footerLocationText: "", ownerImage: "", whatsappContact: "", socialFacebook: "", socialTiktok: "", socialInstagram: "", socialSnapchat: "" };
+let settingsRef = null;
+
+// Guaranteed-to-load inline SVG avatar — the final fallback stage, so the
+// owner photo frame can never break even if every URL above it 404s.
+const OWNER_FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">' +
+  '<rect width="256" height="256" fill="#12141c"/>' +
+  '<circle cx="128" cy="128" r="116" fill="none" stroke="#e8c15f" stroke-width="4"/>' +
+  '<text x="50%" y="58%" font-family="Georgia, serif" font-size="72" fill="#e8c15f" text-anchor="middle">AB</text>' +
+  '</svg>'
+);
+
+function readLocalSettings() {
+  try {
+    const raw = localStorage.getItem(LOCAL_SETTINGS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    console.error("LocalStorage settings read error:", e);
+    return {};
+  }
+}
+function writeLocalSettings(data) {
+  try {
+    localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.error("LocalStorage settings write error:", e);
+  }
+}
+
+function refreshSettingsFromLocal() {
+  siteSettings = Object.assign({ footerLocationText: "", ownerImage: "", whatsappContact: "", socialFacebook: "", socialTiktok: "", socialInstagram: "", socialSnapchat: "" }, readLocalSettings());
+  applySiteSettings();
+}
+
+function initSettingsEngine() {
+  if (storageMode === "firebase" && db) {
+    try {
+      settingsRef = db.collection("settings").doc("site");
+      settingsRef.onSnapshot((doc) => {
+        siteSettings = Object.assign({ footerLocationText: "", ownerImage: "", whatsappContact: "", socialFacebook: "", socialTiktok: "", socialInstagram: "", socialSnapchat: "" }, doc.exists ? doc.data() : {});
+        applySiteSettings();
+      }, (err) => {
+        console.error("Settings sync error — falling back to Local Storage for settings:", err);
+        refreshSettingsFromLocal();
+      });
+    } catch (err) {
+      console.error("Settings engine (Firebase) failed — falling back to Local Storage:", err);
+      refreshSettingsFromLocal();
+    }
+  } else {
+    refreshSettingsFromLocal();
+    window.addEventListener("storage", (e) => {
+      if (e.key === LOCAL_SETTINGS_KEY) refreshSettingsFromLocal();
+    });
+  }
+}
+
+async function storageSaveSettings(partial) {
+  const next = Object.assign({}, siteSettings, partial);
+  if (storageMode === "firebase" && settingsRef) {
+    await settingsRef.set(next, { merge: true });
+  } else {
+    siteSettings = next;
+    writeLocalSettings(next);
+    applySiteSettings();
+  }
+}
+
+/* Pushes the current siteSettings onto the actual DOM: the footer address
+   line and the owner photo. Falls back to the original hardcoded bilingual
+   text / default photo whenever no custom value has been saved yet, so
+   nothing changes visually until the admin actually sets something. */
+/* DYNAMIC LINK ROUTING for the floating WhatsApp button:
+   - A full link (group invite, wa.me link, anything starting with http) is
+     used exactly as entered — the owner controls the destination directly.
+   - A plain phone number (digits, optionally with +, spaces or dashes) is
+     reformatted into a proper wa.me deep link with a pre-filled greeting.
+   - Anything empty or unusable falls back to a safe hardcoded default so
+     the button can never point at a broken or empty href. */
+const WHATSAPP_FLOATING_FALLBACK = "https://wa.me/923000000000?text=" + encodeURIComponent("Salam Al-Madina Store!");
+
+function buildFloatingWhatsAppHref(raw) {
+  const val = (raw || "").trim();
+  if (!val) return WHATSAPP_FLOATING_FALLBACK;
+
+  if (/^https?:\/\//i.test(val)) {
+    return val; // group invite link or any other full URL, used as-is
+  }
+
+  const digits = val.replace(/[^\d]/g, "");
+  if (digits.length >= 8) { // basic sanity check that it's plausibly a real phone number
+    return `https://wa.me/${digits}?text=${encodeURIComponent("Salam Al-Madina Store!")}`;
+  }
+
+  return WHATSAPP_FLOATING_FALLBACK; // unusable input — never let the button break
+}
+
+function applySiteSettings() {
+  const locEl = document.getElementById("footer-location-text");
+  if (locEl) {
+    if (siteSettings.footerLocationText && siteSettings.footerLocationText.trim()) {
+      locEl.setAttribute("dir", "auto"); // correctly shapes the line whether admin types English, Urdu, or both
+      locEl.textContent = siteSettings.footerLocationText.trim();
+    } else {
+      locEl.removeAttribute("dir");
+      locEl.innerHTML = `<span>Al-Madina Store ·</span> <span dir="rtl" lang="ur" class="font-urdu text-sm leading-none text-gold-2 text-gold">سوبھو دیرو، سندھ</span>`;
+    }
+  }
+
+  applyOwnerPhoto();
+
+  const waBtn = document.getElementById("floating-whatsapp-btn");
+  if (waBtn) waBtn.href = buildFloatingWhatsAppHref(siteSettings.whatsappContact);
+
+  // Footer social icons — each falls back to the platform's own homepage
+  // if the admin hasn't set a link yet, so no icon ever points nowhere.
+  applySocialIconHref("social-facebook", siteSettings.socialFacebook, "https://facebook.com");
+  applySocialIconHref("social-tiktok", siteSettings.socialTiktok, "https://tiktok.com");
+  applySocialIconHref("social-instagram", siteSettings.socialInstagram, "https://instagram.com");
+  applySocialIconHref("social-snapchat", siteSettings.socialSnapchat, "https://snapchat.com");
+  const socialWaEl = document.getElementById("social-whatsapp");
+  if (socialWaEl) socialWaEl.href = buildFloatingWhatsAppHref(siteSettings.whatsappContact);
+
+  // Reflect saved values back into the admin inputs (but never fight the
+  // owner mid-typing — skip if that field currently has focus)
+  const reflect = (id, value) => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = value || "";
+  };
+  reflect("f-setting-location", siteSettings.footerLocationText);
+  reflect("f-setting-owner-img", siteSettings.ownerImage);
+  reflect("f-setting-whatsapp", siteSettings.whatsappContact);
+  reflect("f-setting-facebook", siteSettings.socialFacebook);
+  reflect("f-setting-tiktok", siteSettings.socialTiktok);
+  reflect("f-setting-instagram", siteSettings.socialInstagram);
+  reflect("f-setting-snapchat", siteSettings.socialSnapchat);
+
+  // Quick Buy links are baked into each card's HTML at render time, so if
+  // the WhatsApp number changes after cards already rendered, re-render
+  // them now to pick up the new number immediately.
+  if (typeof renderProductGrid === "function") renderProductGrid();
+}
+
+function applySocialIconHref(elId, customUrl, fallbackUrl) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const val = (customUrl || "").trim();
+  el.href = val || fallbackUrl;
+}
+
+function applyOwnerPhoto() {
+  const img = document.getElementById("owner-photo-img");
+  if (!img) return;
+  const configured = (siteSettings.ownerImage || "").trim();
+  img.dataset.fallbackStage = "0";
+  img.src = configured || "images/abu-bakar.jpg";
+}
+
+/* SAFEGUARD: 3-stage fallback chain for the owner photo, so a missing or
+   broken path can never leave the layout with a visible "broken image" icon.
+   Stage 0 (admin's custom path) -> Stage 1 (images/abu-bakar.jpg) ->
+   Stage 2 (a generated avatar image) -> if even that fails, an inline SVG
+   that requires no network at all and therefore cannot fail. */
+function handleOwnerImageError(img) {
+  const stage = parseInt(img.dataset.fallbackStage || "0", 10);
+  if (stage === 0) {
+    img.dataset.fallbackStage = "1";
+    img.src = "images/abu-bakar.jpg";
+  } else if (stage === 1) {
+    img.dataset.fallbackStage = "2";
+    img.src = "https://ui-avatars.com/api/?name=Abu+Bakar&background=12141c&color=e8c15f&size=256&bold=true";
+  } else {
+    img.onerror = null; // stop the chain — this final stage cannot fail
+    img.src = OWNER_FALLBACK_SVG;
+  }
+}
+
+async function handleSaveSettings(e) {
+  e.preventDefault();
+  const msg = document.getElementById("settings-msg");
+  const footerLocationText = document.getElementById("f-setting-location").value.trim();
+  const ownerImage = resolveImagePath(document.getElementById("f-setting-owner-img").value);
+  const whatsappContact = document.getElementById("f-setting-whatsapp").value.trim();
+  const socialFacebook = document.getElementById("f-setting-facebook").value.trim();
+  const socialTiktok = document.getElementById("f-setting-tiktok").value.trim();
+  const socialInstagram = document.getElementById("f-setting-instagram").value.trim();
+  const socialSnapchat = document.getElementById("f-setting-snapchat").value.trim();
+
+  try {
+    await storageSaveSettings({
+      footerLocationText, ownerImage, whatsappContact,
+      socialFacebook, socialTiktok, socialInstagram, socialSnapchat
+    });
+    msg.textContent = "Settings saved.";
+    msg.className = "text-xs text-green-400";
+  } catch (err) {
+    console.error(err);
+    msg.textContent = "Failed to save settings.";
+    msg.className = "text-xs text-red-400";
+  }
+}
+
+/* ---------- Storefront grid rendering ---------- */
+// Used only if the admin hasn't set a usable WhatsApp number/link yet —
+// Quick Buy needs a real phone number (not a group link) to attach a
+// pre-filled per-product message, so this is the safety-net fallback only.
+const WHATSAPP_QUICKBUY_FALLBACK_NUMBER = "923000000000";
+
+function getWhatsAppNumberForQuickBuy() {
+  const val = (siteSettings.whatsappContact || "").trim();
+  if (!val) return WHATSAPP_QUICKBUY_FALLBACK_NUMBER;
+  if (/^https?:\/\//i.test(val)) {
+    // A group invite link can't carry a per-product pre-filled message —
+    // fall back to the default number so Quick Buy still works sensibly.
+    return WHATSAPP_QUICKBUY_FALLBACK_NUMBER;
+  }
+  const digits = val.replace(/[^\d]/g, "");
+  return digits.length >= 8 ? digits : WHATSAPP_QUICKBUY_FALLBACK_NUMBER;
+}
+
+/* Shared "Quick Buy" WhatsApp link — used identically by every product
+   card and the details modal, so the message is always consistent, and
+   now dynamically sourced from the Admin Panel's WhatsApp setting instead
+   of a hardcoded number. */
+function buildWhatsAppQuickBuyUrl(p) {
+  const number = getWhatsAppNumberForQuickBuy();
+  const message = `Salam Al-Madina Store! I want to order ${p.title} for ₨ ${formatPKR(p.price)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
+/* =====================================================================
+   ORDER SUCCESS FX — fireworks blast + glassmorphic thank-you overlay
+   Fires the instant a "Order on WhatsApp" button is clicked (the WhatsApp
+   tab opens separately via the link's own target="_blank"; this runs on
+   top of the current page and cleans itself up after exactly 4 seconds).
+===================================================================== */
+function triggerOrderSuccessFX() {
+  const FX_DURATION = 4000;
+
+  // ---- Glassmorphic "Thank You" overlay ----
+  const modal = document.createElement("div");
+  modal.className = "order-success-modal";
+  modal.innerHTML = `
+    <div class="order-success-card">
+      <p class="order-success-title">🎉 Thank You!</p>
+      <p class="order-success-msg">Thank you for buying! Thank you for trusting us.</p>
+    </div>`;
+  document.body.appendChild(modal);
+  requestAnimationFrame(() => modal.classList.add("visible"));
+  setTimeout(() => modal.classList.remove("visible"), FX_DURATION - 500);
+  setTimeout(() => modal.remove(), FX_DURATION + 100);
+
+  // ---- Fireworks particle canvas ----
+  const canvas = document.createElement("canvas");
+  canvas.className = "order-success-fireworks";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+
+  function resizeFireworks() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeFireworks();
+  window.addEventListener("resize", resizeFireworks);
+
+  const FX_COLORS = ["#e8c15f", "#39ffb0", "#57e6e0", "#f7dd9a"];
+  let particles = [];
+
+  function spawnBurst() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height * 0.5 + canvas.height * 0.08;
+    const count = 34 + Math.floor(Math.random() * 18);
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const speed = 2 + Math.random() * 3.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.014,
+        color: FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)],
+        size: 1.4 + Math.random() * 1.8
+      });
+    }
+  }
+
+  spawnBurst();
+  const spawnTimer = setInterval(spawnBurst, 450);
+
+  let rafId;
+  function stepFireworks() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.vy += 0.045; // gravity
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+      if (p.life > 0) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    });
+    particles = particles.filter(p => p.life > 0);
+    rafId = requestAnimationFrame(stepFireworks);
+  }
+  stepFireworks();
+
+  setTimeout(() => clearInterval(spawnTimer), FX_DURATION - 600);
+  setTimeout(() => canvas.classList.add("fade-out"), FX_DURATION - 400);
+  setTimeout(() => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", resizeFireworks);
+    canvas.remove();
+  }, FX_DURATION + 100);
+}
+
+function renderProductGrid() {
+  const grid = document.getElementById("products-grid");
+  const empty = document.getElementById("products-empty");
+  const list = currentFilter === "All"
+    ? allProducts
+    : allProducts.filter(p => p.category === currentFilter);
+
+  if (list.length === 0) {
+    grid.innerHTML = "";
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+
+  grid.innerHTML = list.map(p => {
+    const img = (p.images && p.images[0]) || "https://via.placeholder.com/500x500/12141c/e8c15f?text=Al-Madina";
+    const priceFmt = formatPKR(p.price);
+    const isOutOfStock = p.stock === "Out of Stock";
+    const avgRating = getAverageRating(p.reviews);
+    return `
+      <div class="glass rounded-2xl overflow-hidden glow-gold cursor-pointer group" data-cursor="${p.category==='Watches'?'watch':'phone'}" onclick='openProductModal(${JSON.stringify(p.id)})'>
+        <div class="h-56 overflow-hidden relative">
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.src='https://via.placeholder.com/500x500/12141c/e8c15f?text=Al-Madina'"/>
+          <span class="absolute top-3 left-3 text-[10px] font-mono tracking-widest px-2.5 py-1 rounded-full bg-black/50 text-gold border border-[rgba(232,193,95,0.3)]">${escapeHtml(p.category || "")}</span>
+          ${isOutOfStock ? `<div class="out-of-stock-overlay"><span class="out-of-stock-badge">OUT OF STOCK</span></div>` : ""}
+        </div>
+        <div class="p-5">
+          <h3 class="font-display text-base text-white mb-1 truncate">${escapeHtml(p.title)}</h3>
+          <p class="text-xs text-[var(--muted)] mb-3 line-clamp-2">${escapeHtml((p.description||"").slice(0,80))}${(p.description||"").length>80?"…":""}</p>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-gold text-lg">₨ ${priceFmt}</span>
+            <span class="text-xs btn-outline rounded-full px-3 py-1.5">View Details</span>
+          </div>
+          ${avgRating ? `<p class="text-[10px] text-gold font-mono mb-2">★ ${avgRating.toFixed(1)} <span class="text-[var(--muted)]">(${p.reviews.length} review${p.reviews.length===1?"":"s"})</span></p>` : `<div class="mb-2"></div>`}
+          ${p.buyerImage ? `
+          <div class="buyer-photo-frame mb-3">
+            <span class="verified-buyer-tag">✓ Verified Buyer</span>
+            <img src="${escapeHtml(p.buyerImage)}" alt="Verified buyer of ${escapeHtml(p.title)}" onerror="this.parentElement.style.display='none'" />
+          </div>` : ""}
+          ${isOutOfStock
+            ? `<span class="whatsapp-glow-btn-disabled flex items-center justify-center gap-2 w-full rounded-full py-2.5 text-xs">Unavailable</span>`
+            : `<a href="${buildWhatsAppQuickBuyUrl(p)}" target="_blank" onclick="event.stopPropagation(); triggerOrderSuccessFX();" class="whatsapp-glow-btn flex items-center justify-center gap-2 w-full rounded-full py-2.5 text-xs">
+            <span>💬</span> Order on WhatsApp
+          </a>`}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function setFilter(cat) {
+  currentFilter = cat;
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === cat);
+  });
+  renderProductGrid();
+}
+
+/* ---------- Product details modal ---------- */
+let modalImgIndex = 0;
+let modalProduct = null;
+let selectedReviewRating = 5;
+
+function openProductModal(id) {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  modalProduct = p;
+  modalImgIndex = 0;
+  selectedReviewRating = 5;
+  renderModal();
+  document.getElementById("product-modal").classList.remove("hidden");
+  document.getElementById("product-modal").classList.add("flex");
+}
+
+/* =====================================================================
+   PRODUCT REVIEWS — Firestore arrayUnion / Local Storage fallback
+   Reviews live directly on the product document as a `reviews` array
+   (not a sub-collection), keyed to that specific product ID — the same
+   hybrid engine already powering products drives this too.
+===================================================================== */
+function getAverageRating(reviews) {
+  if (!Array.isArray(reviews) || reviews.length === 0) return null;
+  const sum = reviews.reduce((s, r) => s + (r.rating || 0), 0);
+  return sum / reviews.length;
+}
+
+function renderReviewsList(reviews) {
+  const list = Array.isArray(reviews) ? reviews.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+  if (list.length === 0) {
+    return `<p class="text-xs text-[var(--muted)]">No reviews yet — be the first to share your experience.</p>`;
+  }
+  return list.map(r => {
+    const rating = Math.max(1, Math.min(5, r.rating || 5));
+    return `
+    <div class="glass rounded-xl p-3">
+      <div class="flex items-center justify-between mb-1 gap-2">
+        <span class="text-sm text-white font-medium truncate">${escapeHtml(r.name)}</span>
+        <span class="text-gold text-xs shrink-0">${"★".repeat(rating)}${"☆".repeat(5 - rating)}</span>
+      </div>
+      <p class="text-xs text-[var(--muted)] leading-relaxed">${escapeHtml(r.comment)}</p>
+    </div>`;
+  }).join("");
+}
+
+async function storageAddReview(productId, review) {
+  if (storageMode === "firebase") {
+    // FieldValue.serverTimestamp() cannot be used inside arrayUnion elements —
+    // review.createdAt is a plain client-side Date.now() for that reason.
+    await productsRef.doc(productId).update({
+      reviews: firebase.firestore.FieldValue.arrayUnion(review)
+    });
+  } else {
+    const list = readLocalProducts();
+    const idx = list.findIndex(p => p.id === productId);
+    if (idx === -1) throw new Error("Product not found.");
+    if (!Array.isArray(list[idx].reviews)) list[idx].reviews = [];
+    list[idx].reviews.push(review);
+    const ok = writeLocalProducts(list);
+    if (!ok) throw new Error("Local storage is full. Please delete a few older products.");
+    refreshFromLocal();
+  }
+}
+
+function setReviewRating(n) {
+  selectedReviewRating = n;
+  document.querySelectorAll(".review-star").forEach(btn => {
+    const starVal = parseInt(btn.dataset.star, 10);
+    btn.classList.toggle("review-star-filled", starVal <= n);
+  });
+}
+
+async function handleSubmitReview(e, productId) {
+  e.preventDefault();
+  const nameInput = document.getElementById("review-name");
+  const commentInput = document.getElementById("review-comment");
+  const msgEl = document.getElementById("review-form-msg");
+  const name = nameInput.value.trim();
+  const comment = commentInput.value.trim();
+  if (!name || !comment) return;
+
+  const btn = document.getElementById("review-submit-btn");
+  if (btn) { btn.disabled = true; btn.textContent = "Submitting..."; }
+  if (msgEl) msgEl.textContent = "";
+
+  const review = { name, rating: selectedReviewRating, comment, createdAt: Date.now() };
+
+  try {
+    await storageAddReview(productId, review);
+
+    // Optimistic in-memory update — reflects instantly without waiting on
+    // the next Firestore snapshot round-trip (Firebase mode) or a full
+    // Local Storage re-read (Local mode).
+    const cached = allProducts.find(p => p.id === productId);
+    if (cached) {
+      if (!Array.isArray(cached.reviews)) cached.reviews = [];
+      cached.reviews.push(review);
+    }
+    if (modalProduct && modalProduct.id === productId) {
+      if (!Array.isArray(modalProduct.reviews)) modalProduct.reviews = [];
+      modalProduct.reviews.push(review);
+    }
+
+    selectedReviewRating = 5;
+    renderModal(); // rebuilds the form fresh (cleared) and the reviews list (updated)
+  } catch (err) {
+    console.error(err);
+    if (msgEl) {
+      msgEl.textContent = "Could not submit review. Please check your internet connection and try again.";
+      msgEl.className = "text-xs text-red-400 mt-2";
+    }
+    if (btn) { btn.disabled = false; btn.textContent = "Submit Review"; }
+  }
+}
+
+function renderModal() {
+  const p = modalProduct;
+  const images = (p.images && p.images.length) ? p.images : ["https://via.placeholder.com/600x600/12141c/e8c15f?text=Al-Madina"];
+  const img = images[modalImgIndex] || images[0];
+  const isOutOfStock = p.stock === "Out of Stock";
+  const reviews = Array.isArray(p.reviews) ? p.reviews : [];
+  const avgRating = getAverageRating(reviews);
+
+  document.getElementById("modal-body").innerHTML = `
+    <div class="relative w-full aspect-square sm:aspect-[4/3] md:aspect-auto md:h-full min-h-[260px] md:min-h-[300px] bg-black/40 overflow-hidden">
+      <img src="${escapeHtml(img)}" class="w-full h-full object-contain" onerror="this.src='https://via.placeholder.com/600x600/12141c/e8c15f?text=Al-Madina'"/>
+      ${isOutOfStock ? `<div class="out-of-stock-overlay"><span class="out-of-stock-badge">OUT OF STOCK</span></div>` : ""}
+      ${images.length > 1 ? `
+      <button onclick="modalImgIndex=(modalImgIndex-1+${images.length})%${images.length}; renderModal()" class="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-black/60 text-gold text-lg backdrop-blur-sm">‹</button>
+      <button onclick="modalImgIndex=(modalImgIndex+1)%${images.length}; renderModal()" class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-black/60 text-gold text-lg backdrop-blur-sm">›</button>
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-sm">
+        ${images.map((_,i)=>`<span class="w-2 h-2 rounded-full ${i===modalImgIndex?'bg-gold':'bg-white/30'}"></span>`).join("")}
+      </div>` : ""}
+    </div>
+    <div class="p-7 md:p-9 md:overflow-y-auto md:max-h-[88vh]">
+      <span class="text-[10px] font-mono tracking-widest px-2.5 py-1 rounded-full bg-black/40 text-gold border border-[rgba(232,193,95,0.3)]">${escapeHtml(p.category||"")}</span>
+      <h2 class="font-display text-2xl text-white mt-4 mb-2">${escapeHtml(p.title)}</h2>
+      <p class="font-mono text-gold text-2xl mb-1">₨ ${formatPKR(p.price)}</p>
+      ${avgRating ? `<p class="text-xs text-gold font-mono mb-4">★ ${avgRating.toFixed(1)} <span class="text-[var(--muted)]">(${reviews.length} review${reviews.length===1?"":"s"})</span></p>` : `<div class="mb-4"></div>`}
+      <p class="text-sm text-[var(--muted)] leading-relaxed mb-6">${escapeHtml(p.description||"")}</p>
+      ${p.stock ? `<p class="text-xs text-[var(--muted)] mb-4">Availability: <span class="${isOutOfStock ? 'text-red-400' : 'text-gold-2 text-gold'}">${escapeHtml(p.stock)}</span></p>` : ""}
+      ${p.buyerImage ? `
+      <div class="buyer-photo-frame mb-5" style="height:180px;">
+        <span class="verified-buyer-tag">✓ Verified Buyer</span>
+        <img src="${escapeHtml(p.buyerImage)}" alt="Verified buyer of ${escapeHtml(p.title)}" onerror="this.parentElement.style.display='none'" />
+      </div>` : ""}
+      ${isOutOfStock
+        ? `<span class="whatsapp-glow-btn-disabled inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm">Unavailable</span>`
+        : `<a href="${buildWhatsAppQuickBuyUrl(p)}" target="_blank" onclick="triggerOrderSuccessFX()" class="whatsapp-glow-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm">
+        <span>💬</span> Order on WhatsApp
+      </a>`}
+
+      <div class="mt-8 pt-6 border-t border-[rgba(232,193,95,0.15)]">
+        <h4 class="font-display text-sm text-gold mb-3">Customer Reviews (${reviews.length})</h4>
+        <div class="space-y-3 max-h-48 overflow-y-auto pr-1 mb-5">
+          ${renderReviewsList(reviews)}
+        </div>
+        <form onsubmit="handleSubmitReview(event, ${JSON.stringify(p.id)})" class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="review-name" type="text" placeholder="Your name" required class="flex-1 rounded-lg px-3 py-2.5 text-sm" />
+            <div class="flex items-center gap-1 px-1">
+              ${[1,2,3,4,5].map(n=>`<button type="button" onclick="setReviewRating(${n})" data-star="${n}" class="review-star text-xl ${n<=selectedReviewRating ? 'review-star-filled' : ''}">★</button>`).join("")}
+            </div>
+          </div>
+          <textarea id="review-comment" rows="2" placeholder="Share your experience with this product..." required class="w-full rounded-lg px-3 py-2.5 text-sm resize-none"></textarea>
+          <div class="flex items-center gap-4">
+            <button id="review-submit-btn" type="submit" class="btn-outline rounded-full px-6 py-2.5 text-xs">Submit Review</button>
+            <p id="review-form-msg" class="text-xs"></p>
+          </div>
+        </form>
+      </div>
+    </div>`;
+}
+
+function closeProductModal() {
+  document.getElementById("product-modal").classList.add("hidden");
+  document.getElementById("product-modal").classList.remove("flex");
+}
+
+/* ---------- Utilities ---------- */
+function formatPKR(n) {
+  n = Number(n) || 0;
+  return n.toLocaleString("en-PK");
+}
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
+}
+
+/* =====================================================================
+   ADMIN PANEL LOGIC
+===================================================================== */
+function openAdminLogin() {
+  document.getElementById("admin-login-modal").classList.remove("hidden");
+  document.getElementById("admin-login-modal").classList.add("flex");
+  document.getElementById("admin-pass-input").focus();
+}
+function closeAdminLogin() {
+  document.getElementById("admin-login-modal").classList.add("hidden");
+  document.getElementById("admin-login-modal").classList.remove("flex");
+  document.getElementById("admin-pass-input").value = "";
+  document.getElementById("admin-login-error").classList.add("hidden");
+}
+function tryAdminLogin() {
+  const val = document.getElementById("admin-pass-input").value;
+  if (val === ADMIN_PASSWORD) {
+    closeAdminLogin();
+    document.getElementById("admin-panel").classList.remove("hidden");
+    const waBtn = document.getElementById("floating-whatsapp-btn");
+    if (waBtn) waBtn.classList.add("hidden-for-admin"); // keep the dashboard clear of the floating button
+  } else {
+    document.getElementById("admin-login-error").classList.remove("hidden");
+  }
+}
+function closeAdminPanel() {
+  document.getElementById("admin-panel").classList.add("hidden");
+  const waBtn = document.getElementById("floating-whatsapp-btn");
+  if (waBtn) waBtn.classList.remove("hidden-for-admin");
+}
+
+/* ---------------------------------------------------------------------
+   DESKTOP TRIGGER: Shift + A, immediately followed by B
+   (also satisfies Shift + A + B pressed together, since the browser still
+   fires the 'A' keydown a fraction before 'B' registers).
+   Ignored while typing in any form field so normal input isn't hijacked.
+--------------------------------------------------------------------- */
+let awaitingB = false;
+let awaitingBTimer = null;
+
+function isTypingContext(target) {
+  const tag = (target.tagName || "").toLowerCase();
+  return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
+}
+
+window.addEventListener("keydown", (e) => {
+  if (isTypingContext(e.target)) return;
+
+  const key = e.key.toLowerCase();
+
+  if (e.shiftKey && key === "a") {
+    e.preventDefault();
+    awaitingB = true;
+    clearTimeout(awaitingBTimer);
+    awaitingBTimer = setTimeout(() => { awaitingB = false; }, 600);
+    return;
+  }
+
+  if (awaitingB && key === "b") {
+    e.preventDefault();
+    awaitingB = false;
+    clearTimeout(awaitingBTimer);
+    openAdminLogin();
+    return;
+  }
+});
+
+/* ---------------------------------------------------------------------
+   MOBILE TRIGGER: tap the "M" in the navbar logo 3 times rapidly
+   (within 1.2s of each other), then on that 3rd contact HOLD the finger
+   down continuously for exactly 5 seconds to open Admin.
+   - Releasing early at any point resets everything immediately.
+   - The whole "AL-MADINA" logo pulses/fades while the 5s hold is counting
+     down, so the owner has a clear visual cue it's actively armed.
+   - Built on Pointer Events, so it works identically for a mouse click-
+     and-hold on desktop too — it doesn't replace Shift+A+B, it's just an
+     additional path that happens to also work with a mouse.
+--------------------------------------------------------------------- */
+(function initSecretMTrigger() {
+  const trigger = document.getElementById("secret-m-trigger");
+  const logo = document.getElementById("nav-logo-text");
+  if (!trigger || !logo) return;
+
+  const TAP_WINDOW_MS = 1200;
+  const HOLD_MS = 5000;
+
+  let tapCount = 0;
+  let tapResetTimer = null;
+  let holdTimer = null;
+  let isHolding = false;
+
+  function resetTapCount() {
+    tapCount = 0;
+    clearTimeout(tapResetTimer);
+    tapResetTimer = null;
+  }
+
+  function cancelHold() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (isHolding) {
+      isHolding = false;
+      logo.classList.remove("m-hold-active");
+    }
+  }
+
+  trigger.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+
+    if (isHolding) return; // already mid-hold from the 3rd contact; ignore extra presses
+
+    tapCount++;
+    clearTimeout(tapResetTimer);
+
+    if (tapCount < 3) {
+      // still collecting quick taps — reset the whole sequence if the next
+      // one doesn't arrive within the window
+      tapResetTimer = setTimeout(resetTapCount, TAP_WINDOW_MS);
+      return;
+    }
+
+    // 3rd contact reached in time — this press must now be HELD for 5s
+    tapResetTimer = null;
+    isHolding = true;
+    logo.classList.add("m-hold-active");
+    holdTimer = setTimeout(() => {
+      isHolding = false;
+      logo.classList.remove("m-hold-active");
+      resetTapCount();
+      openAdminLogin();
+    }, HOLD_MS);
+  });
+
+  function endPress() {
+    // Only taps 1-2 reaching pointerup naturally is expected — the tapCount
+    // window timer (not this handler) governs whether those reset. This
+    // handler only needs to act if a hold-in-progress is released early.
+    if (isHolding) {
+      cancelHold();
+      resetTapCount();
+    }
+  }
+  trigger.addEventListener("pointerup", endPress);
+  trigger.addEventListener("pointerleave", endPress);
+  trigger.addEventListener("pointercancel", endPress);
+})();
+
+/* ---------- Image path helper (still used for Owner Photo / Buyer Photo
+   text fields, which remain simple path/URL inputs, not file uploads) ---------- */
+function resolveImagePath(raw) {
+  const val = (raw || "").trim();
+  if (!val) return "";
+  if (/^https?:\/\//i.test(val) || val.startsWith("/") || val.includes("/")) {
+    return val;
+  }
+  return "images/" + val;
+}
+
+/* ---------- Professional image upload system ----------
+   The 5 old "type a filename" text inputs are gone. The admin now picks
+   3-5 real photos from their device/gallery via a native file input:
+   - Online (Firebase mode): each file uploads to Firebase Storage under
+     products/<timestamp>_<random>_<filename>, and the resulting live
+     download URL is what gets saved on the product document.
+   - Offline (Local Storage mode), or if a Storage upload fails for any
+     reason: each file is Base64-encoded in the browser and that data URI
+     is stored directly — no network dependency at all, so the owner can
+     add products with zero setup and zero internet connection. */
+let currentImagePreviewUrls = [];
+
+function handleImageFilesSelected(e) {
+  currentImagePreviewUrls.forEach(u => URL.revokeObjectURL(u));
+  currentImagePreviewUrls = [];
+
+  const row = document.getElementById("image-preview-row");
+  const files = Array.from(e.target.files || []).slice(0, 5);
+
+  if (files.length === 0) {
+    row.innerHTML = "";
+    return;
+  }
+
+  row.innerHTML = files.map(file => {
+    const url = URL.createObjectURL(file);
+    currentImagePreviewUrls.push(url);
+    return `<img src="${url}" class="w-14 h-14 object-cover rounded-lg border border-[rgba(232,193,95,0.3)]" alt="Selected product photo preview" />`;
+  }).join("");
+}
+
+function clearImagePreview() {
+  currentImagePreviewUrls.forEach(u => URL.revokeObjectURL(u));
+  currentImagePreviewUrls = [];
+  const row = document.getElementById("image-preview-row");
+  if (row) row.innerHTML = "";
+}
+
+/* =====================================================================
+   CLIENT-SIDE IMAGE COMPRESSION
+   A phone camera photo is routinely 5-10MB. Uploaded raw, that's slow for
+   the owner to upload on mobile data, slow for every future customer to
+   download, and — critically — if it ever falls through to the Base64
+   fallback below, a single uncompressed 8MB photo becomes ~10.7MB of text
+   (Base64 has ~33% overhead), which alone exceeds Firestore's 1MiB/document
+   hard limit and blows through most of localStorage's entire 5-10MB quota.
+
+   THE BUDGET IS DERIVED FROM THE TRUE WORST CASE, NOT THE TYPICAL CASE:
+   a product can have up to 5 images, and — if Firebase Storage happens to
+   be unavailable/misconfigured for that admin's project — ALL 5 could fall
+   back to Base64 simultaneously for the SAME product document. So the
+   per-image compression target must be small enough that even that worst
+   case still fits safely under Firestore's ~1,048,576-byte hard limit:
+
+     Firestore safe total budget for images  ≈ 900,000 bytes
+     ÷ 5 images (worst case, all fall back)  = 180,000 bytes of Base64 text per image
+     ÷ 4/3 (Base64 encoding inflation)        ≈ 135,000 bytes per compressed BLOB
+
+   IMAGE_MAX_OUTPUT_BYTES is set well under that (120KB) for extra margin.
+   This same compressed blob is used for the Firebase Storage upload too —
+   Storage itself has no such size ceiling, but keeping one shared, smaller
+   target is what also makes the storefront noticeably faster to load for
+   every future customer, which was an explicit goal alongside safety. */
+const IMAGE_MAX_OUTPUT_BYTES = 120 * 1024; // ~120KB blob ceiling (see derivation above)
+
+// A graduated cascade: most real phone photos will pass on step 1 or 2.
+// Only unusually detailed/busy images need the more aggressive later steps —
+// the last step is a guaranteed floor that virtually any JPEG will clear.
+const IMAGE_COMPRESSION_STEPS = [
+  { maxDimension: 1280, quality: 0.75 },
+  { maxDimension: 1280, quality: 0.5 },
+  { maxDimension: 960,  quality: 0.45 },
+  { maxDimension: 640,  quality: 0.4 }
+];
+
+function compressImageFile(file, maxDimension, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDimension || height > maxDimension) {
+          if (width >= height) {
+            height = Math.round(height * (maxDimension / width));
+            width = maxDimension;
+          } else {
+            width = Math.round(width * (maxDimension / height));
+            height = maxDimension;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob((blob) => {
+          if (!blob) { reject(new Error("Image compression failed for " + file.name)); return; }
+          resolve(blob);
+        }, "image/jpeg", quality);
+      };
+      img.onerror = () => reject(new Error("Could not read " + file.name + " — it may not be a valid image."));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Walks the compression cascade until the blob is under budget (or the
+   steps run out, in which case the last, most aggressive result is used
+   regardless — it's still far smaller than the original file either way). */
+async function compressImageForUpload(file) {
+  let blob = null;
+  for (const step of IMAGE_COMPRESSION_STEPS) {
+    blob = await compressImageFile(file, step.maxDimension, step.quality);
+    if (blob.size <= IMAGE_MAX_OUTPUT_BYTES) break;
+  }
+  return blob;
+}
+
+function fileToBase64(fileOrBlob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(fileOrBlob);
+  });
+}
+
+/* Races any promise against a timeout so a stalled network request (the
+   classic "internet drops mid-upload" case) fails fast with a clear
+   message instead of leaving the admin staring at a frozen button
+   indefinitely. */
+function withTimeout(promise, ms, timeoutMessage) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+const UPLOAD_TIMEOUT_MS = 25000;
+
+async function uploadProductImages(fileList, onProgress) {
+  const files = Array.from(fileList).slice(0, 5);
+  const urls = [];
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    if (onProgress) onProgress(i + 1, files.length, "compressing");
+
+    let compressed;
+    try {
+      compressed = await compressImageForUpload(file);
+    } catch (err) {
+      // A single corrupt/unreadable file shouldn't kill the whole batch —
+      // skip it with a clear reason and keep going with the rest.
+      console.error("Compression failed, skipping this photo:", err);
+      continue;
+    }
+
+    if (storageMode === "firebase" && firebase.storage) {
+      try {
+        if (onProgress) onProgress(i + 1, files.length, "uploading");
+        const path = `products/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const ref = firebase.storage().ref().child(path);
+        await withTimeout(ref.put(compressed), UPLOAD_TIMEOUT_MS,
+          "Upload timed out — please check your internet connection.");
+        const url = await withTimeout(ref.getDownloadURL(), UPLOAD_TIMEOUT_MS,
+          "Could not retrieve the uploaded image — please check your internet connection.");
+        urls.push(url);
+        continue;
+      } catch (err) {
+        // Storage upload failed (not enabled, bad rules, connection dropped
+        // mid-upload, timed out, etc.) — fall back to Base64 for just this
+        // file, which needs no network at all, rather than failing the
+        // whole submission.
+        console.error("Firebase Storage upload failed, falling back to Base64 for this file:", err);
+      }
+    }
+
+    urls.push(await fileToBase64(compressed));
+  }
+
+  return urls;
+}
+
+/* Firestore hard-caps a document at 1 MiB. This only matters when Base64
+   strings end up mixed into an otherwise-Firestore product (a Storage
+   fallback case above) — real Storage URLs are ~100 bytes each and could
+   never trip this. Checked before attempting the write so a doomed save
+   fails with a clear, actionable message instead of an opaque Firestore
+   error. */
+const FIRESTORE_SAFE_PAYLOAD_BYTES = 900000; // leaves margin under the 1 MiB hard limit
+
+function estimateImagesPayloadSize(images) {
+  return (images || []).reduce((sum, img) => sum + (img ? img.length : 0), 0);
+}
+
+/* Turns a raw JS/Firebase error into a short, non-technical sentence an
+   owner (not a developer) can act on — instead of the previous blanket
+   "Check Firebase config/rules" shown for every failure, including plain
+   connectivity drops. */
+function getFriendlyUploadErrorMessage(err) {
+  const code = (err && err.code) || "";
+  const text = (err && err.message) || "";
+
+  if (!navigator.onLine) {
+    return "You're currently offline. Please reconnect to the internet and try again — nothing has been saved yet.";
+  }
+  if (/timed out|timeout/i.test(text)) {
+    return "The upload timed out. Your internet connection may be slow or unstable — please try again.";
+  }
+  if (code.includes("network") || /network/i.test(text)) {
+    return "Network error — please check your internet connection and try again.";
+  }
+  if (code.includes("permission") || code.includes("unauthorized")) {
+    return "Permission denied by the database. Please check your Firebase security rules.";
+  }
+  if (code.includes("quota") || /quota|storage is full/i.test(text)) {
+    return "Storage limit reached. Please delete some older products or upgrade your plan.";
+  }
+  // Errors thrown by our own code (no Firebase .code attached) are already
+  // written in plain language for a non-technical owner — pass them through
+  // rather than replacing them with a more generic message.
+  if (!code && text) return text;
+  return "Something went wrong while saving this product. Please check your internet connection and try again.";
+}
+
+/* ---------- Add product form ---------- */
+async function handleAddProduct(e) {
+  e.preventDefault();
+  const btn = document.getElementById("submit-product-btn");
+  const msg = document.getElementById("form-msg");
+
+  const title = document.getElementById("f-title").value.trim();
+  const price = parseFloat(document.getElementById("f-price").value);
+  const category = document.getElementById("f-category").value;
+  const stock = document.getElementById("f-stock").value;
+  const description = document.getElementById("f-desc").value.trim();
+  const buyerImage = resolveImagePath(document.getElementById("f-buyer-img").value);
+
+  const fileInput = document.getElementById("f-images");
+  const files = fileInput.files;
+
+  if (!files || files.length < 3) {
+    msg.textContent = "Please select at least 3 photos.";
+    msg.className = "text-xs text-red-400";
+    return;
+  }
+
+  // Fail fast and kindly if we already know we're offline and need Firebase —
+  // no point letting the owner sit through inevitable timeouts.
+  if (storageMode === "firebase" && !navigator.onLine) {
+    msg.textContent = "You're currently offline. Please reconnect to the internet and try again.";
+    msg.className = "text-xs text-red-400";
+    return;
+  }
+
+  btn.disabled = true;
+  msg.textContent = "";
+  msg.className = "text-xs";
+
+  try {
+    const images = await uploadProductImages(files, (done, total, phase) => {
+      btn.textContent = phase === "uploading"
+        ? `Uploading photo ${done}/${total}...`
+        : `Preparing photo ${done}/${total}...`;
+    });
+
+    if (images.length < 3) {
+      msg.textContent = "At least one photo could not be processed — please select at least 3 valid photos.";
+      msg.className = "text-xs text-red-400";
+      return;
+    }
+
+    if (estimateImagesPayloadSize(images) > FIRESTORE_SAFE_PAYLOAD_BYTES) {
+      msg.textContent = "These photos are too large even after compression — please choose fewer or simpler images.";
+      msg.className = "text-xs text-red-400";
+      return;
+    }
+
+    btn.textContent = "Saving product...";
+    await storageAddProduct({ title, price, category, stock, description, images, buyerImage });
+
+    document.getElementById("add-product-form").reset();
+    clearImagePreview();
+    msg.textContent = "Product added successfully.";
+    msg.className = "text-xs text-green-400";
+  } catch (err) {
+    console.error(err);
+    msg.textContent = getFriendlyUploadErrorMessage(err);
+    msg.className = "text-xs text-red-400";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Add Product";
+  }
+}
+
+/* ---------- Admin listings table ---------- */
+function renderAdminTable() {
+  const body = document.getElementById("admin-table-body");
+  document.getElementById("admin-count").textContent = `${allProducts.length} item${allProducts.length===1?"":"s"}`;
+
+  if (allProducts.length === 0) {
+    body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-[var(--muted)] text-xs">No products yet. Add your first one above.</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = allProducts.map(p => `
+    <tr class="border-b border-[rgba(255,255,255,0.05)]">
+      <td class="py-3 pr-4">
+        <img src="${escapeHtml((p.images&&p.images[0])||'')}" class="w-12 h-12 rounded-lg object-cover" onerror="this.src='https://via.placeholder.com/60x60/12141c/e8c15f?text=AM'"/>
+      </td>
+      <td class="py-3 pr-4 max-w-[180px] truncate">${escapeHtml(p.title)}${p.buyerImage ? ' <span class="text-[10px] text-[var(--neon-green)]" title="Has a Verified Buyer photo">✓</span>' : ''}</td>
+      <td class="py-3 pr-4 text-[var(--muted)]">${escapeHtml(p.category||"")}</td>
+      <td class="py-3 pr-4 font-mono text-gold">₨ ${formatPKR(p.price)}</td>
+      <td class="py-3 pr-4 text-xs text-[var(--muted)]">${escapeHtml(p.stock||"—")}</td>
+      <td class="py-3 pr-4 text-right">
+        <button onclick="deleteProduct('${p.id}')" class="text-xs text-red-400 hover:text-red-300 border border-red-400/30 rounded-full px-3 py-1.5">Delete</button>
+      </td>
+    </tr>`).join("");
+}
+
+async function deleteProduct(id) {
+  if (!confirm("Delete this product permanently?")) return;
+  try {
+    await storageDeleteProduct(id);
+  } catch (err) {
+    console.error(err);
+    alert("Failed to delete product.");
+  }
+}
+
+/* =====================================================================
+   AMBIENT BACKGROUND — GLOWING PARTICLE NETWORK
+   A lightweight, full-page canvas of drifting nodes connected by faint
+   lines when they're near each other, evoking a cyber-tech data network.
+   Sits behind every section (fixed, negative z-index, pointer-events off).
+===================================================================== */
+(function initBackgroundNetwork() {
+  const canvas = document.getElementById("bg-fx-canvas");
+  const ctx = canvas.getContext("2d");
+  let w, h, dpr, nodes, floaters;
+
+  const NODE_COUNT = 60;
+  const LINK_DIST = 140;
+  const COLORS = ["57,255,176", "87,230,224", "232,193,95"]; // green, cyan, gold
+
+  const FLOATER_GLYPHS = ["📱", "⌚"];
+  const FLOATER_COUNT = 12; // kept low — decorative only, must never cost real frame time
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makeNodes() {
+    nodes = Array.from({ length: NODE_COUNT }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      r: Math.random() * 1.6 + 0.8,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)]
+    }));
+  }
+
+  function makeFloaters() {
+    floaters = Array.from({ length: FLOATER_COUNT }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.12,
+      vy: (Math.random() - 0.5) * 0.12,
+      rotation: Math.random() * Math.PI * 2,
+      rotationSpeed: (Math.random() - 0.5) * 0.006,
+      size: 14 + Math.random() * 10,
+      opacity: 0.07 + Math.random() * 0.08,
+      glyph: FLOATER_GLYPHS[Math.floor(Math.random() * FLOATER_GLYPHS.length)]
+    }));
+  }
+
+  function step() {
+    ctx.clearRect(0, 0, w, h);
+
+    // update + draw nodes
+    for (const n of nodes) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > w) n.vx *= -1;
+      if (n.y < 0 || n.y > h) n.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${n.color},0.65)`;
+      ctx.shadowColor = `rgba(${n.color},0.9)`;
+      ctx.shadowBlur = 6;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // draw links between nearby nodes
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < LINK_DIST) {
+          const alpha = (1 - dist / LINK_DIST) * 0.18;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(57,255,176,${alpha})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // drift, rotate + draw the tiny phone/watch glyphs
+    for (const f of floaters) {
+      f.x += f.vx; f.y += f.vy;
+      f.rotation += f.rotationSpeed;
+      if (f.x < -20) f.x = w + 20; else if (f.x > w + 20) f.x = -20;
+      if (f.y < -20) f.y = h + 20; else if (f.y > h + 20) f.y = -20;
+
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rotation);
+      ctx.globalAlpha = f.opacity;
+      ctx.font = `${f.size}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(f.glyph, 0, 0);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(step);
+  }
+
+  resize();
+  makeNodes();
+  makeFloaters();
+  requestAnimationFrame(step);
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { resize(); makeNodes(); makeFloaters(); }, 200);
+  });
+})();
+
+/* =====================================================================
+   THREE.JS — INTERACTIVE 3D HERO
+   A rotating phone + digital watch cluster that responds to mouse/touch
+   movement, with an Ajrak-inspired geometric ring and ambient particles.
+===================================================================== */
+(function initHero3D() {
+  const canvas = document.getElementById("hero-canvas");
+  const container = document.getElementById("hero-canvas-wrap");
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x08090d, 0.05);
+
+  function getSize() {
+    return { w: container.clientWidth || 1, h: container.clientHeight || 1 };
+  }
+  let { w: initW, h: initH } = getSize();
+
+  const camera = new THREE.PerspectiveCamera(42, initW/initH, 0.1, 100);
+  camera.position.set(0, 0, 8.5);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(initW, initH, false);
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0x30323d, 1.2));
+  const goldLight = new THREE.PointLight(0xe8c15f, 3.5, 20);
+  goldLight.position.set(4, 3, 5);
+  scene.add(goldLight);
+  const cyanLight = new THREE.PointLight(0x57e6e0, 2.2, 20);
+  cyanLight.position.set(-5, -2, 4);
+  scene.add(cyanLight);
+  const rim = new THREE.PointLight(0xffffff, 1, 20);
+  rim.position.set(0, 4, -5);
+  scene.add(rim);
+
+  const deviceGroup = new THREE.Group();
+  scene.add(deviceGroup);
+
+  /* ---- Smartphone ---- */
+  const phoneGroup = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x14161f, metalness: 0.85, roughness: 0.25 });
+  const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 3.4, 0.18, 4, 4, 1), bodyMat);
+  phoneGroup.add(phoneBody);
+
+  // Glowing screen using a canvas-generated gradient texture
+  const screenCanvas = document.createElement("canvas");
+  screenCanvas.width = 256; screenCanvas.height = 512;
+  const sctx = screenCanvas.getContext("2d");
+  const grad = sctx.createLinearGradient(0,0,0,512);
+  grad.addColorStop(0, "#1a1c26");
+  grad.addColorStop(0.5, "#0d3b3a");
+  grad.addColorStop(1, "#12141c");
+  sctx.fillStyle = grad;
+  sctx.fillRect(0,0,256,512);
+  sctx.fillStyle = "#e8c15f";
+  sctx.font = "bold 25px Georgia";
+  sctx.textAlign = "center";
+  sctx.fillText("ABU BAKAR", 128, 235);
+  sctx.fillText("MEMON", 128, 270);
+  sctx.strokeStyle = "rgba(87,230,224,0.6)";
+  sctx.lineWidth = 3;
+  sctx.strokeRect(20,60,216,392);
+  const screenTex = new THREE.CanvasTexture(screenCanvas);
+  const screenMat = new THREE.MeshStandardMaterial({ map: screenTex, emissive: 0x57e6e0, emissiveIntensity: 0.35, roughness: 0.3 });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 3.05), screenMat);
+  screen.position.z = 0.095;
+  phoneGroup.add(screen);
+
+  const cam1 = new THREE.Mesh(new THREE.CircleGeometry(0.05,16), new THREE.MeshStandardMaterial({color:0x333, metalness:1}));
+  cam1.position.set(0, 1.55, 0.096);
+  phoneGroup.add(cam1);
+
+  phoneGroup.position.set(-0.65, 0, 0);
+  phoneGroup.rotation.set(0.15, 0.5, -0.08);
+  deviceGroup.add(phoneGroup);
+
+  /* ---- Digital Watch ---- */
+  const watchGroup = new THREE.Group();
+  const caseMat = new THREE.MeshStandardMaterial({ color: 0xe8c15f, metalness: 0.9, roughness: 0.2 });
+  const watchCase = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.28, 48), caseMat);
+  watchCase.rotation.x = Math.PI/2;
+  watchGroup.add(watchCase);
+
+  const faceCanvas = document.createElement("canvas");
+  faceCanvas.width = 256; faceCanvas.height = 256;
+  const fctx = faceCanvas.getContext("2d");
+  fctx.fillStyle = "#0d0f16";
+  fctx.beginPath(); fctx.arc(128,128,120,0,Math.PI*2); fctx.fill();
+  fctx.fillStyle = "#57e6e0";
+  fctx.font = "bold 46px 'Courier New'";
+  fctx.textAlign = "center";
+  fctx.fillText("12:04", 128, 140);
+  fctx.strokeStyle = "#e8c15f";
+  fctx.lineWidth = 4;
+  fctx.beginPath(); fctx.arc(128,128,112,0,Math.PI*2); fctx.stroke();
+  const faceTex = new THREE.CanvasTexture(faceCanvas);
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, emissive: 0x1a3a3a, emissiveIntensity: 0.4 });
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.78, 48), faceMat);
+  face.position.z = 0.145;
+  watchGroup.add(face);
+
+  // Ajrak-inspired geometric ring motif around the watch bezel
+  const ringGeo = new THREE.TorusGeometry(0.86, 0.02, 8, 48);
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0x57e6e0, emissive: 0x57e6e0, emissiveIntensity: 0.8, metalness: 0.5, roughness: 0.3 });
+  const ajrakRing = new THREE.Mesh(ringGeo, ringMat);
+  ajrakRing.rotation.x = Math.PI/2;
+  watchGroup.add(ajrakRing);
+  // small diamond studs around ring, echoing Ajrak repeating motifs
+  for (let i=0;i<12;i++){
+    const ang = (i/12)*Math.PI*2;
+    const stud = new THREE.Mesh(new THREE.OctahedronGeometry(0.045,0), new THREE.MeshStandardMaterial({color:0xe8c15f, metalness:0.8, roughness:0.2}));
+    stud.position.set(Math.cos(ang)*0.86, Math.sin(ang)*0.86, 0.02);
+    watchGroup.add(stud);
+  }
+
+  // Watch straps
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x1a1c26, roughness: 0.8 });
+  const strapTop = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.4, 0.16), strapMat);
+  strapTop.position.set(0, 1.5, 0);
+  watchGroup.add(strapTop);
+  const strapBottom = strapTop.clone();
+  strapBottom.position.set(0, -1.5, 0);
+  watchGroup.add(strapBottom);
+
+  watchGroup.position.set(0.95, 0.3, 0.5);
+  watchGroup.rotation.set(0.3, -0.4, 0.15);
+  watchGroup.scale.set(1.05,1.05,1.05);
+  deviceGroup.add(watchGroup);
+
+  /* ---- Ambient particles ---- */
+  const particleCount = 260;
+  const particleGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount*3);
+  for (let i=0;i<particleCount;i++){
+    positions[i*3] = (Math.random()-0.5)*10;
+    positions[i*3+1] = (Math.random()-0.5)*10;
+    positions[i*3+2] = (Math.random()-0.5)*10 - 3;
+  }
+  particleGeo.setAttribute("position", new THREE.BufferAttribute(positions,3));
+  const particleMat = new THREE.PointsMaterial({ color: 0xe8c15f, size: 0.035, transparent:true, opacity:0.5 });
+  const particles = new THREE.Points(particleGeo, particleMat);
+  scene.add(particles);
+
+  /* NOTE: the previous "4 taps phone, 4 taps watch" mobile admin trigger
+     that lived here has been removed entirely — any touch-start on this
+     canvas (including the start of an ordinary scroll gesture) used to
+     count as a "tap," causing accidental progress toward opening Admin
+     while a visitor was just scrolling past the hero. The mobile trigger
+     is now the "M" logo tap-and-hold sequence in the navbar instead —
+     see initSecretMTrigger() below, which isn't attached to this canvas
+     at all and therefore can't conflict with scrolling anywhere on the site. */
+
+  /* ---- Mouse-driven interactivity ---- */
+  let targetRotX = 0, targetRotY = 0;
+  let mouseX = 0, mouseY = 0;
+
+  function onPointerMove(clientX, clientY) {
+    const rect = container.getBoundingClientRect();
+    mouseX = ((clientX - rect.left) / rect.width) * 2 - 1;
+    mouseY = ((clientY - rect.top) / rect.height) * 2 - 1;
+    targetRotY = mouseX * 0.5;
+    targetRotX = mouseY * 0.3;
+  }
+  // Track pointer across the whole viewport for a natural parallax feel,
+  // but compute rotation relative to the 3D container's own bounds.
+  window.addEventListener("mousemove", (e) => onPointerMove(e.clientX, e.clientY));
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches[0]) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:true});
+
+  function onResize() {
+    const { w, h } = getSize();
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener("resize", onResize);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(onResize).observe(container);
+  }
+
+  let clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    deviceGroup.rotation.y += (targetRotY - deviceGroup.rotation.y) * 0.04 + 0.0022;
+    deviceGroup.rotation.x += (targetRotX - deviceGroup.rotation.x) * 0.04;
+
+    phoneGroup.position.y = Math.sin(t*0.8) * 0.15;
+    watchGroup.position.y = 0.3 + Math.cos(t*0.7) * 0.15;
+    ajrakRing.rotation.z = t * 0.4;
+
+    particles.rotation.y = t * 0.015;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+/* =====================================================================
+   THREE.JS — HOLOGRAPHIC FOOTER MAP ORB
+   A stylized wireframe city grid with a pulsing neon location pin,
+   auto-rotating and gently tilting toward the cursor, cropped into a
+   glowing circular frame by the surrounding CSS container.
+===================================================================== */
+(function initMapOrb() {
+  const canvas = document.getElementById("map-canvas");
+  const wrap = document.getElementById("map-orb");
+  if (!canvas || !wrap) return;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x060a08, 0.09);
+
+  function getSize() { return { w: wrap.clientWidth || 1, h: wrap.clientHeight || 1 }; }
+  let { w: iw, h: ih } = getSize();
+
+  const camera = new THREE.PerspectiveCamera(38, iw/ih, 0.1, 50);
+  camera.position.set(0, 4.4, 5.4);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(iw, ih, false);
+
+  scene.add(new THREE.AmbientLight(0x1a2420, 1.4));
+  const green = new THREE.PointLight(0x39ffb0, 2.6, 14);
+  green.position.set(2, 4, 3);
+  scene.add(green);
+  const gold = new THREE.PointLight(0xe8c15f, 1.6, 14);
+  gold.position.set(-3, 2, -2);
+  scene.add(gold);
+
+  const cityGroup = new THREE.Group();
+  scene.add(cityGroup);
+
+  // Base holographic grid plane
+  const grid = new THREE.GridHelper(7, 22, 0x39ffb0, 0x1c3d33);
+  grid.material.transparent = true;
+  grid.material.opacity = 0.45;
+  cityGroup.add(grid);
+
+  // Wireframe "architectural block" buildings scattered across the grid
+  const buildingMat = new THREE.MeshBasicMaterial({ color: 0x57e6e0, wireframe: true, transparent: true, opacity: 0.75 });
+  const buildingLayout = [
+    [-2.0, -1.6, 0.5, 1.2, 0.5],
+    [-1.2,  0.6, 0.45, 2.0, 0.45],
+    [-0.2, -0.9, 0.6, 0.8, 0.6],
+    [ 0.6,  1.3, 0.5, 1.5, 0.5],
+    [ 1.5, -0.4, 0.55, 1.9, 0.55],
+    [ 2.2,  0.9, 0.4, 1.0, 0.4],
+    [-2.4,  1.6, 0.4, 0.9, 0.4],
+    [ 0.2,  2.2, 0.35, 0.7, 0.35],
+  ];
+  buildingLayout.forEach(([x, z, sx, sy, sz]) => {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), buildingMat);
+    box.position.set(x, sy/2, z);
+    cityGroup.add(box);
+  });
+
+  // Neon location pin marking the shop, pulsing gently
+  const pinGroup = new THREE.Group();
+  const pinMat = new THREE.MeshStandardMaterial({ color: 0xe8c15f, emissive: 0xe8c15f, emissiveIntensity: 1.1, metalness: 0.4, roughness: 0.3 });
+  const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), pinMat);
+  pinHead.position.y = 1.9;
+  pinGroup.add(pinHead);
+  const pinCone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 20), pinMat);
+  pinCone.position.y = 1.45;
+  pinCone.rotation.x = Math.PI;
+  pinGroup.add(pinCone);
+  // pulsing ripple ring at the pin's base
+  const rippleMat = new THREE.MeshBasicMaterial({ color: 0x39ffb0, transparent: true, opacity: 0.6, side: THREE.DoubleSide });
+  const ripple = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.09, 32), rippleMat);
+  ripple.rotation.x = -Math.PI/2;
+  ripple.position.y = 0.02;
+  pinGroup.add(ripple);
+  pinGroup.position.set(0.1, 0, 0.2);
+  cityGroup.add(pinGroup);
+
+  // Ambient drifting data specks above the city
+  const speckCount = 70;
+  const speckGeo = new THREE.BufferGeometry();
+  const speckPos = new Float32Array(speckCount * 3);
+  for (let i = 0; i < speckCount; i++) {
+    speckPos[i*3]   = (Math.random()-0.5) * 6;
+    speckPos[i*3+1] = Math.random() * 2.5 + 0.3;
+    speckPos[i*3+2] = (Math.random()-0.5) * 6;
+  }
+  speckGeo.setAttribute("position", new THREE.BufferAttribute(speckPos, 3));
+  const speckMat = new THREE.PointsMaterial({ color: 0x39ffb0, size: 0.03, transparent: true, opacity: 0.55 });
+  const specks = new THREE.Points(speckGeo, speckMat);
+  cityGroup.add(specks);
+
+  /* ---- Mouse parallax tilt, scoped to the orb ---- */
+  let targetTiltX = 0, targetTiltY = 0;
+  wrap.addEventListener("mousemove", (e) => {
+    const rect = wrap.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    targetTiltY = nx * 0.35;
+    targetTiltX = ny * 0.22;
+  });
+  wrap.addEventListener("mouseleave", () => { targetTiltX = 0; targetTiltY = 0; });
+  wrap.addEventListener("touchmove", (e) => {
+    if (!e.touches[0]) return;
+    const rect = wrap.getBoundingClientRect();
+    const t = e.touches[0];
+    const nx = ((t.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((t.clientY - rect.top) / rect.height) * 2 - 1;
+    targetTiltY = nx * 0.35;
+    targetTiltX = ny * 0.22;
+  }, { passive: true });
+
+  function onResize() {
+    const { w, h } = getSize();
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener("resize", onResize);
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(wrap);
+
+  const clock = new THREE.Clock();
+  function animateMap() {
+    requestAnimationFrame(animateMap);
+    const t = clock.getElapsedTime();
+
+    // gentle continuous auto-rotation, plus mouse-driven tilt on top
+    cityGroup.rotation.y += 0.0032;
+    cityGroup.rotation.x += (targetTiltX - cityGroup.rotation.x) * 0.05;
+    cityGroup.rotation.z += (targetTiltY * 0.4 - cityGroup.rotation.z) * 0.05;
+
+    // pulsing neon pin
+    const pulse = 1 + Math.sin(t * 3) * 0.18;
+    pinHead.scale.set(pulse, pulse, pulse);
+    pinMat.emissiveIntensity = 1.1 + Math.sin(t * 3) * 0.5;
+
+    // expanding ripple at the pin's base
+    const rippleScale = 1 + (t * 1.2) % 2.2;
+    ripple.scale.set(rippleScale, rippleScale, rippleScale);
+    rippleMat.opacity = Math.max(0, 0.6 - (rippleScale - 1) * 0.3);
+
+    specks.rotation.y = t * 0.05;
+
+    renderer.render(scene, camera);
+  }
+  animateMap();
+})();
+
+/* =====================================================================
+   GSAP SCROLL ANIMATIONS
+===================================================================== */
+gsap.registerPlugin(ScrollTrigger);
+
+window.addEventListener("load", () => {
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // Loading screen out
+  gsap.to("#loading-screen", {
+    opacity: 0, duration: 0.6, delay: 0.3,
+    onComplete: () => document.getElementById("loading-screen").style.display = "none"
+  });
+
+  // Hero entrance sequence
+  const tl = gsap.timeline({ delay: 0.5 });
+  tl.to("#hero-eyebrow", { opacity: 1, y: 0, duration: 0.6 })
+    .fromTo("#hero-title", {opacity:0, y:40}, { opacity: 1, y:0, duration: 0.9 }, "-=0.3")
+    .fromTo("#hero-sub", {opacity:0, y:20}, { opacity: 1, y:0, duration: 0.7 }, "-=0.5")
+    .fromTo("#hero-cta", {opacity:0, y:20}, { opacity: 1, y:0, duration: 0.7 }, "-=0.5");
+
+  // Reveal-up sections on scroll
+  gsap.utils.toArray(".reveal-up").forEach((el) => {
+    gsap.fromTo(el, { opacity: 0, y: 50 }, {
+      opacity: 1, y: 0, duration: 0.9, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 85%" }
+    });
+  });
+
+  // Navbar shrink on scroll
+  ScrollTrigger.create({
+    start: 60,
+    onUpdate: (self) => {
+      const nav = document.getElementById("navbar");
+      if (self.scroll() > 60) nav.classList.add("shadow-lg");
+      else nav.classList.remove("shadow-lg");
+    }
+  });
+});
+
+/* Mobile menu toggle */
+document.getElementById("menu-btn").addEventListener("click", () => {
+  const menu = document.getElementById("mobile-menu");
+  menu.classList.toggle("hidden");
+  menu.classList.toggle("flex");
+});
+
+/* =====================================================================
+   BOOTSTRAP
+   Deliberately the LAST statement in the script. initStorageEngine()
+   synchronously triggers product rendering (which calls
+   buildWhatsAppQuickBuyUrl, formatPKR, etc.) and site-settings rendering
+   — calling it only after every function/const in the file has been
+   declared guarantees none of that call chain can ever hit a variable
+   still in its temporal dead zone, regardless of what gets added here
+   in the future.
+===================================================================== */
+initStorageEngine();
+</script>
+</body>
+</html>
